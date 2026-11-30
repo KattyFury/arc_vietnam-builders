@@ -29,3 +29,15 @@ Own "soft bubble" style, approved 2026-12-01. It does not use the nguyen0xhieu d
 ## Known
 
 - `tsc --noEmit` reports one error in `scripts/compass-deploy.ts` (missing module, Studio script unused by the app).
+
+## Next steps
+
+None pending.
+
+## Gotchas
+
+- The in-app Add button saves to the visitor's browser only. To publish: use "Copy members.json", paste over `src/data/members.json`, commit, deploy.
+- No `.env` and no environment variables. Setup: `bun install --frozen-lockfile`.
+- The icon files were made by a one-off script that is not in the repo.
+- Right after one deploy, a headless check got the page without CSS; a later check was fine (cause not confirmed).
+- Not yet checked: initials inside a project's pop-up card, the icon on a real phone, hover wobble and button press.
