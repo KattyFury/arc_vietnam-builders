@@ -174,7 +174,7 @@ export default function App() {
         ) : null}
       </main>
 
-      <footer className="px-4 py-2 pr-40 text-[11px] text-arc-subtle sm:px-8">
+      <footer className="px-4 py-2 text-[11px] text-arc-subtle sm:px-8">
         {IS_SAMPLE ? 'Showing sample data. ' : ''}Use Add to add a person or a project, or edit src/data/members.json.
       </footer>
 
