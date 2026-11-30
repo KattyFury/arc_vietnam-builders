@@ -45,7 +45,7 @@ function ProjectIcon({ url, logo, name }: { url: string; logo?: string; name: st
       alt=""
       referrerPolicy="no-referrer"
       onError={() => setI((n) => n + 1)}
-      className="h-10 w-10 shrink-0 rounded-full bg-[#e3ecf9] object-contain p-2"
+      className="h-10 w-10 shrink-0 rounded-full bg-[#eef6ff] object-contain p-2"
     />
   ) : (
     <span className="display flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-arc-surface text-sm font-semibold">
@@ -70,12 +70,12 @@ function LinkRow({ name, url }: { name: string; url: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex min-h-[44px] items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2 transition-colors hover:bg-white/[0.12] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#85b1ed]"
+      className="flex min-h-[44px] items-center gap-2 rounded-xl bg-[#eef6ff] px-3 py-2 transition-colors hover:bg-[#dcebff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1e6df7]"
     >
       {content}
     </a>
   ) : (
-    <div className="flex min-h-[44px] items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2">{content}</div>
+    <div className="flex min-h-[44px] items-center gap-2 rounded-xl bg-[#eef6ff] px-3 py-2">{content}</div>
   )
 }
 
@@ -112,7 +112,7 @@ export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, o
       aria-label={project ? project.name : member.name}
       onPointerEnter={onHoverIn}
       onPointerLeave={onHoverOut}
-      className="card-in fixed z-40 max-h-[70dvh] overflow-y-auto rounded-2xl border border-white/[0.12] bg-[#16273d]/95 p-4 shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl"
+      className="card-in fixed z-40 max-h-[70dvh] overflow-y-auto rounded-2xl border-2 border-white bg-white/95 p-4 shadow-[0_20px_50px_rgba(45,105,195,0.28)] backdrop-blur-xl"
       style={style}
     >
       {pinned ? (
@@ -120,7 +120,7 @@ export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, o
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full text-arc-subtle hover:bg-white/10 hover:text-arc-ink"
+          className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full text-arc-subtle hover:bg-[#dcebff] hover:text-arc-ink"
         >
           <X size={16} />
         </button>
@@ -138,7 +138,7 @@ export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, o
           <div className="mt-3 grid gap-1.5">
             <LinkRow name="Visit website" url={project.url} />
           </div>
-          <div className="mt-3 flex items-start gap-2.5 border-t border-white/10 pt-3">
+          <div className="mt-3 flex items-start gap-2.5 border-t border-[#d5e6ff] pt-3">
             <SmallAvatar member={member} />
             <div className="min-w-0">
               <p className="truncate text-[13px] font-medium">{member.name}</p>
@@ -173,7 +173,7 @@ export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, o
       {member.tags.length > 0 ? (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {member.tags.map((t) => (
-            <span key={t} className="rounded-full bg-white/[0.08] px-2.5 py-1 text-[11px] text-arc-ink/80">
+            <span key={t} className="rounded-full bg-[#dcebff] px-2.5 py-1 text-[11px] text-arc-ink/80">
               {t}
             </span>
           ))}
@@ -186,7 +186,7 @@ export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, o
             href={safeHref(member.arcHouse)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-arc-accent hover:text-[#cbdbf2]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-arc-accent hover:text-[#1553c4]"
           >
             Arc House profile <ExternalLink size={12} aria-hidden="true" />
           </a>
@@ -196,7 +196,7 @@ export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, o
             href={safeHref(member.x)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-arc-accent hover:text-[#cbdbf2]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-arc-accent hover:text-[#1553c4]"
           >
             X profile <ExternalLink size={12} aria-hidden="true" />
           </a>

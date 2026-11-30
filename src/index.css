@@ -2,22 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg: #0d1b2f;
-  --surface: rgba(255, 255, 255, 0.07);
-  --surface-strong: rgba(255, 255, 255, 0.11);
-  --surface-muted: #1f2f44;
-  --ink: #f9faf3;
-  --ink-2: #e3ecf9;
-  --muted: #cbd5e1;
-  --subtle: #94a3b8;
-  --border: rgba(255, 255, 255, 0.12);
-  --border-strong: rgba(203, 219, 242, 0.55);
-  --accent: #acc6e9;
-  --accent-hover: #cbdbf2;
-  --focus: #85b1ed;
-}
-
 * {
   box-sizing: border-box;
 }
@@ -31,19 +15,56 @@ body,
 body {
   margin: 0;
   min-height: 100dvh;
-  font-family: 'DM Sans', sans-serif;
-  color: var(--ink);
-  background: var(--bg);
-  background-image:
-    radial-gradient(1200px 700px at 50% 30%, rgba(172, 198, 233, 0.09), transparent 70%),
-    linear-gradient(180deg, #0d1b2f 0%, #0d1b2f 58%, #122d45 100%);
-  background-attachment: fixed;
+  font-family: 'Nunito', sans-serif;
+  color: #16335f;
+  background: #f7fbff linear-gradient(180deg, #d6eaff 0%, #eef7ff 55%, #f9fcff 100%) fixed;
   -webkit-font-smoothing: antialiased;
 }
 
 .display {
-  font-family: 'Space Grotesk', sans-serif;
-  letter-spacing: -0.03em;
+  font-family: 'Baloo 2', sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Soft, puffy surfaces: primary pill buttons sink a little when pressed. */
+.puff {
+  box-shadow: 0 4px 0 #1553c4, 0 10px 20px rgba(30, 109, 247, 0.25);
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+.puff:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #1553c4, 0 4px 10px rgba(30, 109, 247, 0.25);
+}
+.soft {
+  box-shadow: 0 6px 18px rgba(55, 110, 190, 0.14);
+}
+
+/* Soap bubble: a glassy rim around the picture with two glints on top. */
+.soap {
+  position: relative;
+  border-radius: 9999px;
+  padding: 5px;
+  background: radial-gradient(circle, #ffffff 58%, #bfdcff 66%, #8fc0ff 100%);
+  box-shadow: 0 10px 22px rgba(45, 105, 195, 0.22), inset 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+}
+.soap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 18% 10% at 31% 17%, rgba(255, 255, 255, 0.95) 60%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(circle 3px at 17% 33%, rgba(255, 255, 255, 0.95) 60%, rgba(255, 255, 255, 0) 100%);
+}
+.group:hover .soap {
+  animation: wobble 600ms ease-in-out;
+}
+@keyframes wobble {
+  0%, 100% { scale: 1 1; }
+  30% { scale: 1.07 0.95; }
+  60% { scale: 0.97 1.06; }
+  80% { scale: 1.03 0.99; }
 }
 
 .scroll-hide {
@@ -92,7 +113,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .bubble-in,
-  .card-in {
+  .card-in,
+  .group:hover .soap {
     animation: none;
   }
 }

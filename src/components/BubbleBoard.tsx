@@ -167,7 +167,7 @@ export default function BubbleBoard({
                 onFocus={(e) => onEnter(item, e.currentTarget.getBoundingClientRect())}
                 onBlur={onLeave}
                 onClick={(e) => onSelect(item, e.currentTarget.getBoundingClientRect())}
-                className="bubble-in group block cursor-pointer rounded-full bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-[#85b1ed]"
+                className="bubble-in group block cursor-pointer rounded-full bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-[#1e6df7]"
                 style={{ width: cell, height: cell, borderRadius: '9999px' }}
               >
                 {item.kind === 'member' ? (

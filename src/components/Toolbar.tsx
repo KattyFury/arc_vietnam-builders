@@ -33,7 +33,7 @@ export default function Toolbar({
         <div
           role="tablist"
           aria-label="Board view"
-          className="inline-flex rounded-full border border-white/[0.12] bg-white/[0.07] p-1"
+          className="inline-flex rounded-full soft border-2 border-white bg-white/80 p-1"
         >
           {MODES.map((m) => (
             <button
@@ -58,7 +58,7 @@ export default function Toolbar({
             value={query}
             onChange={(e) => onQuery(e.target.value)}
             placeholder="Search name, project or tag"
-            className="h-11 w-full rounded-full border border-white/[0.12] bg-white/[0.07] pl-10 pr-10 text-sm text-arc-ink placeholder:text-arc-subtle focus:border-[#85b1ed] focus:outline-none"
+            className="h-11 w-full rounded-full soft border-2 border-white bg-white/80 pl-10 pr-10 text-sm text-arc-ink placeholder:text-arc-subtle focus:border-[#1e6df7] focus:outline-none"
           />
           {query ? (
             <button
@@ -75,7 +75,7 @@ export default function Toolbar({
         <button
           type="button"
           onClick={onAdd}
-          className="ml-auto inline-flex min-h-[44px] items-center gap-2 rounded-full bg-arc-accent px-5 text-sm font-semibold text-arc-bg transition-colors hover:bg-[#cbdbf2]"
+          className="ml-auto inline-flex min-h-[44px] items-center gap-2 rounded-full puff bg-arc-accent px-5 text-sm font-extrabold text-arc-bg transition-colors hover:bg-[#3d82ff]"
         >
           <Plus size={16} aria-hidden="true" />
           Add
@@ -89,7 +89,7 @@ export default function Toolbar({
             aria-pressed={activeTag === null}
             onClick={() => onTag(null)}
             className={`min-h-[36px] shrink-0 rounded-full px-3.5 text-xs font-medium transition-colors ${
-              activeTag === null ? 'bg-white/[0.16] text-arc-ink' : 'bg-white/[0.06] text-arc-ink/70 hover:text-arc-ink'
+              activeTag === null ? 'bg-arc-accent text-white' : 'bg-white/70 text-arc-subtle hover:text-arc-ink'
             }`}
           >
             All
@@ -101,7 +101,7 @@ export default function Toolbar({
               aria-pressed={activeTag === t}
               onClick={() => onTag(activeTag === t ? null : t)}
               className={`min-h-[36px] shrink-0 rounded-full px-3.5 text-xs font-medium transition-colors ${
-                activeTag === t ? 'bg-white/[0.16] text-arc-ink' : 'bg-white/[0.06] text-arc-ink/70 hover:text-arc-ink'
+                activeTag === t ? 'bg-arc-accent text-white' : 'bg-white/70 text-arc-subtle hover:text-arc-ink'
               }`}
             >
               {t}

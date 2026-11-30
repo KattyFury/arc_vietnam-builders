@@ -44,11 +44,11 @@ export function hueOf(seed: string): number {
 }
 
 export function tileColor(seed: string): string {
-  return `hsl(${hueOf(seed)} 38% 34%)`
+  return `hsl(${hueOf(seed)} 80% 86%)`
 }
 
 export function dotColor(seed: string): string {
-  return `hsl(${hueOf(seed)} 70% 66%)`
+  return `hsl(${hueOf(seed)} 85% 68%)`
 }
 
 /** A readable project name guessed from a site address, e.g. arc-broadcast.vercel.app -> Arc Broadcast. */

@@ -17,15 +17,11 @@ export default function ProjectBubble({ project, cell }: Props) {
 
   return (
     <div className="flex flex-col items-center" style={{ width: cell }}>
-      <div
-        className="relative flex items-center justify-center overflow-hidden rounded-full transition-transform duration-200 group-hover:scale-105"
-        style={{
-          width: d,
-          height: d,
-          background: src ? (isLogo ? '#f9faf3' : '#e3ecf9') : tileColor(project.id),
-          boxShadow: '0 0 0 2px rgba(172,198,233,0.85), 0 8px 24px rgba(0,0,0,0.35)',
-        }}
-      >
+      <div className="soap" style={{ width: d, height: d }}>
+        <div
+          className="flex h-full w-full items-center justify-center overflow-hidden rounded-full"
+          style={{ background: src ? '#ffffff' : tileColor(project.id) }}
+        >
         {src ? (
           <img
             src={src}
@@ -39,15 +35,16 @@ export default function ProjectBubble({ project, cell }: Props) {
           />
         ) : (
           <span
-            className="display font-semibold text-arc-ink/90"
+            className="display font-bold text-arc-ink"
             style={{ fontSize: Math.round(d * 0.36) }}
           >
             {initialsOf(project.name)}
           </span>
         )}
+        </div>
       </div>
       <span
-        className="mt-1.5 block max-w-full truncate px-1 text-center font-medium leading-tight text-arc-ink/90"
+        className="mt-1.5 block max-w-full truncate px-1 text-center font-bold leading-tight text-arc-ink"
         style={{ fontSize: cell < 84 ? 10 : 12, height: LABEL_H - 6 }}
       >
         {project.name}

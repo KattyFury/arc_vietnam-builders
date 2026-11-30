@@ -14,7 +14,7 @@ interface Props {
 type Tab = 'person' | 'project'
 
 const inputClass =
-  'h-11 w-full rounded-xl border border-white/[0.12] bg-white/[0.07] px-3.5 text-sm text-arc-ink placeholder:text-arc-subtle focus:border-[#85b1ed] focus:outline-none'
+  'h-11 w-full rounded-xl soft border-2 border-white bg-white/80 px-3.5 text-sm text-arc-ink placeholder:text-arc-subtle focus:border-[#1e6df7] focus:outline-none'
 
 function Field({
   label,
@@ -32,7 +32,7 @@ function Field({
       <span className="mb-1.5 block text-xs font-medium text-arc-ink/85">{label}</span>
       {children}
       {error ? (
-        <span role="alert" className="mt-1 block text-xs text-[#e86d7a]">
+        <span role="alert" className="mt-1 block text-xs text-[#c62f45]">
           {error}
         </span>
       ) : hint ? (
@@ -185,7 +185,7 @@ function ProfileForm({ roster, onDone }: { roster: Roster; onDone: () => void })
       </Field>
 
       {hasInput ? (
-        <div className="rounded-2xl bg-white/[0.06] p-3.5">
+        <div className="rounded-2xl bg-[#eef6ff] p-3.5">
           <label className="block">
             <span className="mb-1.5 block text-xs font-medium text-arc-ink/85">Name found</span>
             <input
@@ -212,13 +212,13 @@ function ProfileForm({ roster, onDone }: { roster: Roster; onDone: () => void })
             return (
               <label
                 key={k}
-                className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl bg-white/[0.06] px-3 py-2"
+                className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl bg-[#eef6ff] px-3 py-2"
               >
                 <input
                   type="checkbox"
                   checked={!off.includes(k)}
                   onChange={(e) => setOff((prev) => (e.target.checked ? prev.filter((x) => x !== k) : [...prev, k]))}
-                  className="h-4 w-4 accent-[#acc6e9]"
+                  className="h-4 w-4 accent-[#1e6df7]"
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13px] font-medium">{projectNameFromUrl(u)}</span>
@@ -253,7 +253,7 @@ function ProfileForm({ roster, onDone }: { roster: Roster; onDone: () => void })
           <button
             type="button"
             onClick={addManual}
-            className="min-h-[44px] shrink-0 rounded-xl border border-white/[0.16] px-4 text-sm font-medium hover:bg-white/10"
+            className="min-h-[44px] shrink-0 rounded-xl border-2 border-[#c4dcff] bg-white px-4 text-sm font-medium hover:bg-[#dcebff]"
           >
             Add
           </button>
@@ -261,14 +261,14 @@ function ProfileForm({ roster, onDone }: { roster: Roster; onDone: () => void })
       </Field>
 
       {error ? (
-        <p role="alert" className="text-xs text-[#e86d7a]">
+        <p role="alert" className="text-xs text-[#c62f45]">
           {error}
         </p>
       ) : null}
 
       <button
         type="submit"
-        className="mt-1 h-12 rounded-full bg-arc-accent text-sm font-semibold text-arc-bg transition-colors hover:bg-[#cbdbf2]"
+        className="mt-1 h-12 rounded-full puff bg-arc-accent text-sm font-extrabold text-arc-bg transition-colors hover:bg-[#3d82ff]"
       >
         {existing ? `Add to ${existing.name}` : 'Add person'}
       </button>
@@ -320,11 +320,11 @@ function ProjectForm({ roster, onDone }: { roster: Roster; onDone: () => void })
           onChange={(e) => setMemberId(e.target.value)}
           autoFocus
         >
-          <option value="" className="bg-[#16273d]">
+          <option value="" className="bg-white">
             Choose a person
           </option>
           {sorted.map((m) => (
-            <option key={m.id} value={m.id} className="bg-[#16273d]">
+            <option key={m.id} value={m.id} className="bg-white">
               {m.name}
               {m.projects.length > 0 ? ` (${m.projects.length})` : ' (no project yet)'}
             </option>
@@ -347,7 +347,7 @@ function ProjectForm({ roster, onDone }: { roster: Roster; onDone: () => void })
       </Field>
       <button
         type="submit"
-        className="mt-1 h-12 rounded-full bg-arc-accent text-sm font-semibold text-arc-bg transition-colors hover:bg-[#cbdbf2]"
+        className="mt-1 h-12 rounded-full puff bg-arc-accent text-sm font-extrabold text-arc-bg transition-colors hover:bg-[#3d82ff]"
       >
         Add project
       </button>
@@ -386,7 +386,7 @@ export default function AddDialog({ roster, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#16335f]/30 backdrop-blur-sm sm:items-center sm:p-6"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -396,7 +396,7 @@ export default function AddDialog({ roster, onClose }: Props) {
         role="dialog"
         aria-modal="true"
         aria-label="Add to the board"
-        className="card-in max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-white/[0.12] bg-[#16273d] p-5 shadow-[0_20px_60px_rgba(0,0,0,0.5)] sm:rounded-3xl"
+        className="card-in max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border-2 border-white bg-[#f7fbff] p-5 shadow-[0_20px_50px_rgba(45,105,195,0.28)] sm:rounded-3xl"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="display text-xl font-semibold">Add to the board</h2>
@@ -404,13 +404,13 @@ export default function AddDialog({ roster, onClose }: Props) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-arc-subtle hover:bg-white/10 hover:text-arc-ink"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-arc-subtle hover:bg-[#dcebff] hover:text-arc-ink"
           >
             <X size={18} />
           </button>
         </div>
 
-        <div role="tablist" className="mb-4 grid grid-cols-2 rounded-full border border-white/[0.12] bg-white/[0.07] p-1">
+        <div role="tablist" className="mb-4 grid grid-cols-2 rounded-full soft border-2 border-white bg-white/80 p-1">
           {(
             [
               ['person', 'By profile'],
@@ -438,7 +438,7 @@ export default function AddDialog({ roster, onClose }: Props) {
           <ProjectForm roster={roster} onDone={onClose} />
         )}
 
-        <div className="mt-5 border-t border-white/10 pt-4">
+        <div className="mt-5 border-t border-[#d5e6ff] pt-4">
           <p className="text-pretty text-xs leading-relaxed text-arc-subtle">
             Additions are saved in this browser only. To publish them for everyone, copy the updated file and paste it
             over <span className="text-arc-ink/80">src/data/members.json</span>.
@@ -449,7 +449,7 @@ export default function AddDialog({ roster, onClose }: Props) {
               type="button"
               onClick={() => void copyJson()}
               disabled={roster.localCount === 0}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/[0.16] px-4 text-sm font-medium text-arc-ink hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 border-[#c4dcff] bg-white px-4 text-sm font-medium text-arc-ink hover:bg-[#dcebff] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {copied ? <Check size={15} /> : <Copy size={15} />}
               Copy members.json
