@@ -113,9 +113,9 @@ export default function App() {
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="px-4 pb-4 pt-6 sm:px-8">
-        <p className="soft inline-block rounded-full bg-white/80 px-3 py-1 text-xs font-extrabold text-arc-accent">Community hub</p>
-        <h1 className="display mt-2 text-4xl font-extrabold leading-tight text-balance sm:text-5xl">{COMMUNITY} Builder <span className="text-arc-accent">Bubbles</span></h1>
+      <header className="px-4 pb-3 pt-4 sm:px-8 sm:pb-4 sm:pt-6">
+        <p className="soft hidden sm:inline-block rounded-full bg-white/80 px-3 py-1 text-xs font-extrabold text-arc-accent">Community hub</p>
+        <h1 className="display text-2xl font-extrabold leading-tight text-balance sm:mt-2 sm:text-5xl">{COMMUNITY} Builder <span className="text-arc-accent">Bubbles</span></h1>
         <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-arc-subtle tabular-nums">
           <span>
             <strong className="font-semibold text-arc-ink">{builders.length}</strong> builders

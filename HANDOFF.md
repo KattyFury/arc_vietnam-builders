@@ -17,8 +17,15 @@ Own "soft bubble" style, approved 2026-12-01. It does not use the nguyen0xhieu d
 - Colors: `tailwind.config.js` `arc.*` (`arc-bg` is the text color on accent buttons)
 - The floating "Built with Arc Studio" badge was removed
 
-## Known, not changed
+## Icons
 
-- Many projects show a grey globe, likely the favicon service fallback (not verified).
-- On mobile the header is tall and leaves a gap above the bubbles.
+`public/`: blue bubble with "VN" in Baloo 2 800, stored as outlines (no font needed). `favicon.svg` is the vector master; `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` are renders of it (the app icons add a `#E3F1FF` square). `site.webmanifest` lists the app icons.
+
+## Behaviour notes
+
+- Favicon service: a site with no icon returns 404 with a 16px globe that still loads, so `isMissingFavicon` (`src/lib/favicon.ts`) treats it as missing and shows initials.
+- A scrolling board uses `SCROLL_DENSITY` (`BubbleBoard.tsx`) so no gap opens above the bubbles.
+
+## Known
+
 - `tsc --noEmit` reports one error in `scripts/compass-deploy.ts` (missing module, Studio script unused by the app).

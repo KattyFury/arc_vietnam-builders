@@ -32,6 +32,8 @@ interface Props {
 }
 
 const DENSITY = 0.55
+/** Tighter fill for a board that scrolls; spare height would show as a gap above the cluster. */
+const SCROLL_DENSITY = 0.66
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -70,7 +72,7 @@ export default function BubbleBoard({
     if (w === 0 || h === 0) return { cell: MIN_CELL, stageH: h }
     const ideal = Math.sqrt((4 * DENSITY * w * h) / (n * Math.PI))
     const c = Math.min(MAX_CELL, Math.max(MIN_CELL, ideal))
-    const needed = (n * Math.PI * c * c) / 4 / DENSITY / w
+    const needed = (n * Math.PI * c * c) / 4 / SCROLL_DENSITY / w
     return { cell: Math.round(c), stageH: Math.max(h, Math.ceil(needed)) }
   }, [box, total])
 

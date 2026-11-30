@@ -51,7 +51,7 @@ export default function Toolbar({
           ))}
         </div>
 
-        <label className="relative min-w-[180px] flex-1 sm:max-w-sm">
+        <label className="relative min-w-[180px] flex-1 max-sm:order-last max-sm:basis-full sm:max-w-sm">
           <span className="sr-only">Search members, projects or tags</span>
           <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-arc-subtle" />
           <input

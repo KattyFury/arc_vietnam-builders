@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ExternalLink, X } from 'lucide-react'
 import type { BoardItem, Member } from '@/data/types'
-import { domainOf, faviconUrl, initialsOf, safeHref, tileColor } from '@/lib/favicon'
+import { domainOf, faviconUrl, initialsOf, isMissingFavicon, safeHref, tileColor } from '@/lib/favicon'
 
 interface Props {
   item: BoardItem
@@ -45,10 +45,13 @@ function ProjectIcon({ url, logo, name }: { url: string; logo?: string; name: st
       alt=""
       referrerPolicy="no-referrer"
       onError={() => setI((n) => n + 1)}
+      onLoad={(e) => {
+        if (isMissingFavicon(e.currentTarget, logo)) setI((n) => n + 1)
+      }}
       className="h-10 w-10 shrink-0 rounded-full bg-[#eef6ff] object-contain p-2"
     />
   ) : (
-    <span className="display flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-arc-surface text-sm font-semibold">
+    <span className="display flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-arc-surface text-sm font-bold">
       {initialsOf(name)}
     </span>
   )

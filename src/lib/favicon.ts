@@ -30,6 +30,14 @@ export function faviconUrl(raw: string, size = 128): string | undefined {
     : undefined
 }
 
+/**
+ * For a site without an icon the service answers 404 with a 16px globe. That body is still
+ * a valid image, so onError does not fire; the size is the only sign in an <img>.
+ */
+export function isMissingFavicon(img: HTMLImageElement, logo?: string): boolean {
+  return img.getAttribute('src') !== logo && img.naturalWidth <= 16
+}
+
 export function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
   if (parts.length === 0) return '?'
