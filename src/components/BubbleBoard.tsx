@@ -1,0 +1,185 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  forceCollide,
+  forceSimulation,
+  forceX,
+  forceY,
+  type Simulation,
+  type SimulationNodeDatum,
+} from 'd3-force'
+import type { BoardItem } from '@/data/types'
+import MemberBubble from './MemberBubble'
+import ProjectBubble from './ProjectBubble'
+import { MAX_CELL, MIN_CELL } from './bubbleMetrics'
+
+interface SimNode extends SimulationNodeDatum {
+  key: string
+  x: number
+  y: number
+}
+
+interface Props {
+  /** Items currently visible after search and filters. */
+  items: BoardItem[]
+  /** Item count of the whole view; keeps bubble size stable while filtering. */
+  total: number
+  /** Stop the drift (a hover card is open). */
+  paused: boolean
+  activeKey: string | null
+  onEnter: (item: BoardItem, rect: DOMRect) => void
+  onLeave: () => void
+  onSelect: (item: BoardItem, rect: DOMRect) => void
+}
+
+const DENSITY = 0.55
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+export default function BubbleBoard({
+  items,
+  total,
+  paused,
+  activeKey,
+  onEnter,
+  onLeave,
+  onSelect,
+}: Props) {
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const [box, setBox] = useState({ w: 0, h: 0 })
+  const els = useRef(new Map<string, HTMLDivElement>())
+  const positions = useRef(new Map<string, { x: number; y: number }>())
+  const simRef = useRef<Simulation<SimNode, undefined> | null>(null)
+  const pausedRef = useRef(paused)
+  const [reduced] = useState(prefersReducedMotion)
+
+  useLayoutEffect(() => {
+    const el = wrapRef.current
+    if (!el) return
+    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight })
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const { cell, stageH } = useMemo(() => {
+    const n = Math.max(total, 1)
+    const { w, h } = box
+    if (w === 0 || h === 0) return { cell: MIN_CELL, stageH: h }
+    const ideal = Math.sqrt((4 * DENSITY * w * h) / (n * Math.PI))
+    const c = Math.min(MAX_CELL, Math.max(MIN_CELL, ideal))
+    const needed = (n * Math.PI * c * c) / 4 / DENSITY / w
+    return { cell: Math.round(c), stageH: Math.max(h, Math.ceil(needed)) }
+  }, [box, total])
+
+  const stageW = box.w
+
+  useEffect(() => {
+    if (stageW === 0 || stageH === 0) return
+    const r = cell / 2
+    const nodes: SimNode[] = items.map((item) => {
+      const known = positions.current.get(item.key)
+      const spread = Math.min(stageW, stageH) * 0.25
+      return {
+        key: item.key,
+        x: known ? Math.min(Math.max(known.x, r), stageW - r) : stageW / 2 + (Math.random() - 0.5) * spread,
+        y: known ? Math.min(Math.max(known.y, r), stageH - r) : stageH / 2 + (Math.random() - 0.5) * spread,
+      }
+    })
+
+    const aspect = Math.min(stageH / stageW, 1)
+    const inverse = Math.min(stageW / stageH, 1)
+    const wander = () => {
+      if (pausedRef.current || reduced) return
+      for (const n of nodes) {
+        n.vx = (n.vx ?? 0) + (Math.random() - 0.5) * 0.14
+        n.vy = (n.vy ?? 0) + (Math.random() - 0.5) * 0.14
+      }
+    }
+
+    const sim = forceSimulation<SimNode>(nodes)
+      .velocityDecay(0.4)
+      .force('x', forceX<SimNode>(stageW / 2).strength(0.03 * aspect))
+      .force('y', forceY<SimNode>(stageH / 2).strength(0.03 * inverse))
+      .force('collide', forceCollide<SimNode>(r + 2).strength(1).iterations(3))
+      .force('wander', wander)
+      .alphaTarget(reduced || pausedRef.current ? 0 : 0.012)
+      .on('tick', () => {
+        for (const n of nodes) {
+          n.x = Math.min(Math.max(n.x, r), stageW - r)
+          n.y = Math.min(Math.max(n.y, r), stageH - r)
+          positions.current.set(n.key, { x: n.x, y: n.y })
+          const el = els.current.get(n.key)
+          if (el) el.style.transform = `translate3d(${n.x - r}px, ${n.y - r}px, 0)`
+        }
+      })
+
+    simRef.current = sim
+    return () => {
+      sim.stop()
+      simRef.current = null
+    }
+  }, [items, cell, stageW, stageH, reduced])
+
+  useEffect(() => {
+    pausedRef.current = paused
+    simRef.current?.alphaTarget(paused || reduced ? 0 : 0.012).restart()
+  }, [paused, reduced])
+
+  return (
+    <div
+      ref={wrapRef}
+      className="scroll-hide relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
+    >
+      <div className="relative w-full" style={{ height: stageH || '100%' }}>
+        {items.map((item) => {
+          const label = item.project
+            ? `${item.project.name}, by ${item.member.name}`
+            : `${item.member.name}, ${item.member.projects.length} projects`
+          return (
+            <div
+              key={item.key}
+              ref={(el) => {
+                if (el) {
+                  els.current.set(item.key, el)
+                  const known = positions.current.get(item.key)
+                  if (known) el.style.transform = `translate3d(${known.x - cell / 2}px, ${known.y - cell / 2}px, 0)`
+                } else {
+                  els.current.delete(item.key)
+                }
+              }}
+              className="bubble-cell"
+              style={{ width: cell, height: cell, transform: 'translate3d(-999px,-999px,0)' }}
+            >
+              <button
+                type="button"
+                data-bubble
+                aria-label={label}
+                aria-expanded={activeKey === item.key}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === 'mouse') onEnter(item, e.currentTarget.getBoundingClientRect())
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType === 'mouse') onLeave()
+                }}
+                onFocus={(e) => onEnter(item, e.currentTarget.getBoundingClientRect())}
+                onBlur={onLeave}
+                onClick={(e) => onSelect(item, e.currentTarget.getBoundingClientRect())}
+                className="bubble-in group block cursor-pointer rounded-full bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-[#85b1ed]"
+                style={{ width: cell, height: cell, borderRadius: '9999px' }}
+              >
+                {item.kind === 'member' ? (
+                  <MemberBubble member={item.member} cell={cell} />
+                ) : item.project ? (
+                  <ProjectBubble project={item.project} cell={cell} />
+                ) : null}
+              </button>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
