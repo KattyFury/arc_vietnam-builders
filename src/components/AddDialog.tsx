@@ -268,7 +268,7 @@ function ProfileForm({ roster, onDone }: { roster: Roster; onDone: () => void })
 
       <button
         type="submit"
-        className="mt-1 h-12 rounded-full puff bg-arc-accent text-sm font-extrabold text-arc-bg transition-colors hover:bg-[#3d82ff]"
+        className="mt-1 h-12 rounded-full puff border-2 border-arc-accent bg-arc-surface text-sm font-extrabold text-arc-ink transition-colors hover:bg-[#c9defc]"
       >
         {existing ? `Add to ${existing.name}` : 'Add person'}
       </button>
@@ -347,7 +347,7 @@ function ProjectForm({ roster, onDone }: { roster: Roster; onDone: () => void })
       </Field>
       <button
         type="submit"
-        className="mt-1 h-12 rounded-full puff bg-arc-accent text-sm font-extrabold text-arc-bg transition-colors hover:bg-[#3d82ff]"
+        className="mt-1 h-12 rounded-full puff border-2 border-arc-accent bg-arc-surface text-sm font-extrabold text-arc-ink transition-colors hover:bg-[#c9defc]"
       >
         Add project
       </button>
@@ -424,7 +424,7 @@ export default function AddDialog({ roster, onClose }: Props) {
               aria-selected={tab === id}
               onClick={() => setTab(id)}
               className={`min-h-[40px] rounded-full px-3 text-sm font-semibold transition-colors ${
-                tab === id ? 'bg-arc-accent text-arc-bg' : 'text-arc-ink/75 hover:text-arc-ink'
+                tab === id ? 'bg-arc-surface text-arc-ink ring-2 ring-arc-accent' : 'text-arc-subtle hover:text-arc-ink'
               }`}
             >
               {label}

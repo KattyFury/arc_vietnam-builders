@@ -113,20 +113,17 @@ export default function App() {
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="px-4 pb-3 pt-4 sm:px-8 sm:pb-4 sm:pt-6">
-        <p className="soft hidden sm:inline-block rounded-full bg-white/80 px-3 py-1 text-xs font-extrabold text-arc-accent">Community hub</p>
-        <h1 className="display text-2xl font-extrabold leading-tight text-balance sm:mt-2 sm:text-5xl">{COMMUNITY} Builder <span className="text-arc-accent">Bubbles</span></h1>
-        <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-arc-subtle tabular-nums">
-          <span>
-            <strong className="font-semibold text-arc-ink">{builders.length}</strong> builders
-          </span>
-          <span>
-            <strong className="font-semibold text-arc-ink">{projectCount}</strong> projects
-          </span>
-        </p>
-      </header>
-
       <Toolbar
+        leading={
+          <div className="flex min-w-0 flex-col">
+            <h1 className="display text-xl font-extrabold leading-tight lg:text-2xl">
+              {COMMUNITY} Builder <span className="text-arc-accent">Bubbles</span>
+            </h1>
+            <p className="text-xs font-semibold leading-tight text-arc-subtle tabular-nums">
+              {builders.length} builders · {projectCount} projects
+            </p>
+          </div>
+        }
         mode={mode}
         onMode={(m) => {
           close()
@@ -143,7 +140,7 @@ export default function App() {
         }}
       />
 
-      <main className="relative mt-3 flex min-h-0 flex-1 flex-col">
+      <main className="relative mt-2 flex min-h-0 flex-1 flex-col">
         <BubbleBoard
           items={visible}
           total={all.length}
@@ -174,7 +171,7 @@ export default function App() {
         ) : null}
       </main>
 
-      <footer className="px-4 py-2 text-[11px] text-arc-subtle sm:px-8">
+      <footer className="px-4 py-1 text-[11px] text-arc-subtle sm:px-8">
         {IS_SAMPLE ? 'Showing sample data. ' : ''}Use Add to add a person or a project, or edit src/data/members.json.
       </footer>
 
