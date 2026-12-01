@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import BubbleBoard from '@/components/BubbleBoard'
 import HoverCard from '@/components/HoverCard'
+import ModeSwitch from '@/components/ModeSwitch'
 import Toolbar from '@/components/Toolbar'
 import AddDialog from '@/components/AddDialog'
 import { useRoster } from '@/data/useRoster'
@@ -124,20 +125,11 @@ export default function App() {
             </p>
           </div>
         }
-        mode={mode}
-        onMode={(m) => {
-          close()
-          setMode(m)
-        }}
         query={query}
         onQuery={setQuery}
         tags={allTags}
         activeTag={tag}
         onTag={setTag}
-        onAdd={() => {
-          close()
-          setAdding(true)
-        }}
       />
 
       <main className="relative mt-2 flex min-h-0 flex-1 flex-col">
@@ -149,6 +141,10 @@ export default function App() {
           onEnter={handleEnter}
           onLeave={handleLeave}
           onSelect={handleSelect}
+          onAdd={() => {
+            close()
+            setAdding(true)
+          }}
         />
         {visible.length === 0 ? (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center">
@@ -171,8 +167,17 @@ export default function App() {
         ) : null}
       </main>
 
-      <footer className="px-4 py-1 text-[11px] text-arc-subtle sm:px-8">
-        {IS_SAMPLE ? 'Showing sample data. ' : ''}Use Add to add a person or a project, or edit src/data/members.json.
+      <footer className="flex items-center justify-between gap-4 px-4 pb-3 pt-1 sm:px-8">
+        <ModeSwitch
+          mode={mode}
+          onMode={(m) => {
+            close()
+            setMode(m)
+          }}
+        />
+        <p className="hidden min-w-0 truncate text-[11px] text-arc-subtle sm:block">
+          {IS_SAMPLE ? 'Showing sample data. ' : ''}Tap a + bubble to add a person or a project.
+        </p>
       </footer>
 
       {adding ? <AddDialog roster={roster} onClose={() => setAdding(false)} /> : null}

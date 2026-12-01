@@ -1,0 +1,35 @@
+import { Plus } from 'lucide-react'
+import { LABEL_H } from './bubbleMetrics'
+
+interface Props {
+  cell: number
+  onClick: () => void
+}
+
+/** An empty bubble with a plus icon. It sits in a board corner and opens the Add dialog. */
+export default function AddBubble({ cell, onClick }: Props) {
+  const d = cell - LABEL_H
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Add a builder or project"
+      className="bubble-in group block cursor-pointer rounded-full bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-[#1e6df7]"
+      style={{ width: cell, height: cell }}
+    >
+      <div className="flex flex-col items-center" style={{ width: cell }}>
+        <div className="soap" style={{ width: d, height: d }}>
+          <div className="flex h-full w-full items-center justify-center rounded-full bg-[#eef6ff] transition-colors group-hover:bg-[#dcebff]">
+            <Plus size={Math.round(d * 0.4)} strokeWidth={2.5} className="text-arc-accent" aria-hidden="true" />
+          </div>
+        </div>
+        <span
+          className="mt-1.5 block text-center font-bold leading-tight text-arc-accent"
+          style={{ fontSize: cell < 84 ? 10 : 12, height: LABEL_H - 6 }}
+        >
+          Add
+        </span>
+      </div>
+    </button>
+  )
+}

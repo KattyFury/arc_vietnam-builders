@@ -10,6 +10,7 @@ import {
 import type { BoardItem } from '@/data/types'
 import MemberBubble from './MemberBubble'
 import ProjectBubble from './ProjectBubble'
+import AddBubble from './AddBubble'
 import { MAX_CELL, MIN_CELL } from './bubbleMetrics'
 
 interface SimNode extends SimulationNodeDatum {
@@ -29,9 +30,13 @@ interface Props {
   onEnter: (item: BoardItem, rect: DOMRect) => void
   onLeave: () => void
   onSelect: (item: BoardItem, rect: DOMRect) => void
+  /** Opens the Add dialog from the four corner + bubbles. */
+  onAdd: () => void
 }
 
 const DENSITY = 0.55
+const CORNERS = ['add:tl', 'add:tr', 'add:bl', 'add:br'] as const
+const CORNER_PAD = 6
 /** Tighter fill for a board that scrolls; spare height would show as a gap above the cluster. */
 const SCROLL_DENSITY = 0.66
 
@@ -47,6 +52,7 @@ export default function BubbleBoard({
   onEnter,
   onLeave,
   onSelect,
+  onAdd,
 }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const [box, setBox] = useState({ w: 0, h: 0 })
@@ -67,7 +73,7 @@ export default function BubbleBoard({
   }, [])
 
   const { cell, stageH } = useMemo(() => {
-    const n = Math.max(total, 1)
+    const n = Math.max(total, 1) + CORNERS.length
     const { w, h } = box
     if (w === 0 || h === 0) return { cell: MIN_CELL, stageH: h }
     const ideal = Math.sqrt((4 * DENSITY * w * h) / (n * Math.PI))
@@ -91,11 +97,20 @@ export default function BubbleBoard({
       }
     })
 
+    const edge = r + CORNER_PAD
+    const corners: SimNode[] = CORNERS.map((key) => {
+      const x = key.endsWith('l') ? edge : stageW - edge
+      const y = key.startsWith('add:t') ? edge : stageH - edge
+      return { key, x, y, fx: x, fy: y }
+    })
+    nodes.unshift(...corners)
+
     const aspect = Math.min(stageH / stageW, 1)
     const inverse = Math.min(stageW / stageH, 1)
     const wander = () => {
       if (pausedRef.current || reduced) return
       for (const n of nodes) {
+        if (n.fx != null) continue
         n.vx = (n.vx ?? 0) + (Math.random() - 0.5) * 0.14
         n.vy = (n.vy ?? 0) + (Math.random() - 0.5) * 0.14
       }
@@ -181,6 +196,19 @@ export default function BubbleBoard({
             </div>
           )
         })}
+        {CORNERS.map((key) => (
+          <div
+            key={key}
+            ref={(el) => {
+              if (el) els.current.set(key, el)
+              else els.current.delete(key)
+            }}
+            className="bubble-cell"
+            style={{ width: cell, height: cell, transform: 'translate3d(-999px,-999px,0)' }}
+          >
+            <AddBubble cell={cell} onClick={onAdd} />
+          </div>
+        ))}
       </div>
     </div>
   )
