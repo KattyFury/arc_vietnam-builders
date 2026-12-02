@@ -1,4 +1,5 @@
 import { Plus } from 'lucide-react'
+import { tileColor } from '@/lib/favicon'
 import { LABEL_H } from './bubbleMetrics'
 
 interface Props {
@@ -19,12 +20,15 @@ export default function AddBubble({ cell, onClick }: Props) {
     >
       <div className="flex flex-col items-center" style={{ width: cell }}>
         <div className="soap" style={{ width: d, height: d }}>
-          <div className="flex h-full w-full items-center justify-center rounded-full bg-[#eef6ff] transition-colors group-hover:bg-[#dcebff]">
-            <Plus size={Math.round(d * 0.4)} strokeWidth={2.5} className="text-arc-accent" aria-hidden="true" />
+          <div
+            className="flex h-full w-full items-center justify-center rounded-full opacity-90 transition-opacity group-hover:opacity-100"
+            style={{ background: tileColor('add') }}
+          >
+            <Plus size={Math.round(d * 0.4)} strokeWidth={2.5} className="text-arc-ink" aria-hidden="true" />
           </div>
         </div>
         <span
-          className="mt-1.5 block text-center font-bold leading-tight text-arc-accent"
+          className="mt-1.5 block text-center font-bold leading-tight text-arc-ink"
           style={{ fontSize: cell < 84 ? 10 : 12, height: LABEL_H - 6 }}
         >
           Add

@@ -15,6 +15,9 @@ import { MAX_CELL, MIN_CELL } from './bubbleMetrics'
 
 interface SimNode extends SimulationNodeDatum {
   key: string
+  /** Corner anchor for the + bubbles. */
+  tx?: number
+  ty?: number
   x: number
   y: number
 }
@@ -101,9 +104,23 @@ export default function BubbleBoard({
     const corners: SimNode[] = CORNERS.map((key) => {
       const x = key.endsWith('l') ? edge : stageW - edge
       const y = key.startsWith('add:t') ? edge : stageH - edge
-      return { key, x, y, fx: x, fy: y }
+      const known = positions.current.get(key)
+      return {
+        key,
+        x: known ? Math.min(Math.max(known.x, r), stageW - r) : x,
+        y: known ? Math.min(Math.max(known.y, r), stageH - r) : y,
+        tx: x,
+        ty: y,
+      }
     })
     nodes.unshift(...corners)
+    // Corner + bubbles float like the others but are pulled back to their corner.
+    const anchor = () => {
+      for (const n of corners) {
+        n.vx = (n.vx ?? 0) + (n.tx! - n.x) * 0.06
+        n.vy = (n.vy ?? 0) + (n.ty! - n.y) * 0.06
+      }
+    }
 
     const aspect = Math.min(stageH / stageW, 1)
     const inverse = Math.min(stageW / stageH, 1)
@@ -118,8 +135,9 @@ export default function BubbleBoard({
 
     const sim = forceSimulation<SimNode>(nodes)
       .velocityDecay(0.4)
-      .force('x', forceX<SimNode>(stageW / 2).strength(0.03 * aspect))
-      .force('y', forceY<SimNode>(stageH / 2).strength(0.03 * inverse))
+      .force('x', forceX<SimNode>(stageW / 2).strength((n) => (n.tx == null ? 0.03 * aspect : 0)))
+      .force('y', forceY<SimNode>(stageH / 2).strength((n) => (n.ty == null ? 0.03 * inverse : 0)))
+      .force('anchor', anchor)
       .force('collide', forceCollide<SimNode>(r + 2).strength(1).iterations(3))
       .force('wander', wander)
       .alphaTarget(reduced || pausedRef.current ? 0 : 0.012)
