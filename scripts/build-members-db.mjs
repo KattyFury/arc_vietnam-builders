@@ -33,7 +33,7 @@ for (const { userId, card, modal, contrib, certs } of dump) {
   insert('members', [
     userId, p.displayName, p.headline, p.position, card?.company?.name, p.city, p.state, p.country,
     p.displayLocation, p.totalContributionPoints, p.totalContributionBadgeCount,
-    customRecords.map((c) => c.contributionRole?.name).filter(Boolean).join('\n'),
+    (p.contributionStatistics ?? []).filter((s) => s.countType === 'Badge').map((s) => s.countSource?.name).join(', '),
     find(/^x\b|twitter/i), find(/github/i), find(/company url|website/i), p.linkedinProfileUrl,
     find(/region/i), find(/sector/i), find(/language/i), p.positionSummary, p.pictureUrl,
     JSON.stringify({ card, modal, contrib, certs }),
