@@ -5,6 +5,7 @@ Arc Vietnam Builder Bubbles: static React + Vite site. No wallet UI, no contract
 - Live: https://arc-vietnam-builders.kattyfury1403.workers.dev
 - Repo: https://github.com/KattyFury/arc_vietnam-builders (branch `main`)
 - Deploy (manual, a push does not deploy): `bunx vite build && npx wrangler deploy` (Cloudflare Workers static assets, `wrangler.jsonc`)
+- Deploy token: `CF_API_TOKEN` + `CF_ACCOUNT_ID` in keys.env (account kattyfury1403). PC has no bun: use `npm i --legacy-peer-deps` (leaves an untracked `package-lock.json`).
 - Data: `src/data/members.json`
 
 ## Design
@@ -32,7 +33,7 @@ Own "soft bubble" style, approved 2026-12-01. It does not use the nguyen0xhieu d
 
 ## Next steps
 
-None pending.
+Hiếu to check the 4 edge `+` bubbles on the live site (tuning: anchor strength 0.06 in `BubbleBoard.tsx`).
 
 ## Gotchas
 
