@@ -31,6 +31,10 @@ Own "soft bubble" style, approved 2026-12-01. It does not use the nguyen0xhieu d
 
 - `tsc --noEmit` reports one error in `scripts/compass-deploy.ts` (missing module, Studio script unused by the app).
 
+## Member database (local only)
+
+`data/arc-house-members.db` (+ `.json` dump), PC only, gitignored: personal data, repo is public. 313 Arc House Vietnam profiles, taken 2026-12-02. Rebuild: `node scripts/build-members-db.mjs data/arc-house-members.json`. Arc House rejects replayed API requests (403, per-request nonce), so the dump was captured while opening each profile in the UI.
+
 ## Next steps
 
 Hiếu to check the 4 edge `+` bubbles on the live site (tuning: anchor strength 0.06 in `BubbleBoard.tsx`).
