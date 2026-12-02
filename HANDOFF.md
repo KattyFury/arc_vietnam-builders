@@ -35,6 +35,12 @@ Own "soft bubble" style, approved 2026-12-01. It does not use the nguyen0xhieu d
 
 `data/arc-house-members.db` (+ `.json` dump), PC only, gitignored: personal data, repo is public. 313 Arc House Vietnam profiles, taken 2026-12-02. Rebuild: `node scripts/build-members-db.mjs data/arc-house-members.json`. Arc House rejects replayed API requests (403, per-request nonce), so the dump was captured while opening each profile in the UI.
 
+- The site counts 456 members; the Members tab lists only claimed + onboarded accounts (313).
+- Tables: `members`, `answers`, `contributions`, `events` (`members.raw_json` has everything captured).
+- Incomplete: the profile popup returns only the first few items (10 members cut on past events, 4 on contributions).
+- Nothing from this database is on the site yet (the site still uses `src/data/members.json`). Publishing a member's info needs their consent.
+- Refresh: the in-page capture script was not saved; redo it in Chrome (open each `.user-card`, record the GraphQL responses).
+
 ## Next steps
 
 Hiếu to check the 4 edge `+` bubbles on the live site (tuning: anchor strength 0.06 in `BubbleBoard.tsx`).
