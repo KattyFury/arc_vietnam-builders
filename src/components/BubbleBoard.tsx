@@ -38,7 +38,7 @@ interface Props {
 }
 
 const DENSITY = 0.55
-const CORNERS = ['add:tl', 'add:tr', 'add:bl', 'add:br'] as const
+const CORNERS = ['add:t', 'add:b', 'add:l', 'add:r'] as const
 const CORNER_PAD = 6
 /** Tighter fill for a board that scrolls; spare height would show as a gap above the cluster. */
 const SCROLL_DENSITY = 0.66
@@ -102,8 +102,9 @@ export default function BubbleBoard({
 
     const edge = r + CORNER_PAD
     const corners: SimNode[] = CORNERS.map((key) => {
-      const x = key.endsWith('l') ? edge : stageW - edge
-      const y = key.startsWith('add:t') ? edge : stageH - edge
+      // Middle of the top, bottom, left and right edges.
+      const x = key === 'add:l' ? edge : key === 'add:r' ? stageW - edge : stageW / 2
+      const y = key === 'add:t' ? edge : key === 'add:b' ? stageH - edge : stageH / 2
       const known = positions.current.get(key)
       return {
         key,
