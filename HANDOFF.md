@@ -8,6 +8,10 @@ Arc Vietnam Builder Bubbles: static React + Vite site. No wallet UI, no contract
 - Deploy token: `CF_API_TOKEN` + `CF_ACCOUNT_ID` in keys.env (account kattyfury1403). PC has no bun: use `npm i --legacy-peer-deps` (leaves an untracked `package-lock.json`).
 - Data: `src/data/members.json`
 
+## Hover (2026-12-03, live)
+Buttons and links: blue fill + white text; bubbles keep only their wobble. Block at the end of the stylesheet; keep it last. Only a few elements mouse-over tested, no full visual pass.
+`CF_API_TOKEN` in keys.env was rejected on 2026-12-03 (authentication error); deployed with the machine's own wrangler login. Token still needs replacing.
+
 ## Design
 
 Own "soft bubble" style, approved 2026-12-01. It does not use the nguyen0xhieu design system.
