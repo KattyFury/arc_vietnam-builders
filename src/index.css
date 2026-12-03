@@ -118,3 +118,9 @@ body {
     animation: none;
   }
 }
+
+/* ONE HOVER RULE (owner 2026-12-03): accent fill on anything clickable. Nothing moves. Keep last. */
+@media (hover: hover) {
+  body :is(a[href], button:not(:disabled), summary):not([aria-pressed="true"]):not([aria-selected="true"]):not([aria-checked="true"]):not([aria-current]):not([data-bubble]):not(.group):hover { background: #1e6df7 !important; color: #ffffff !important; }
+  body :is(a[href], button:not(:disabled)):not([aria-pressed="true"]):not([aria-selected="true"]):not([data-bubble]):not(.group):hover * { color: #ffffff !important; }
+}
