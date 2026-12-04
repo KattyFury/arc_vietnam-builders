@@ -31,7 +31,7 @@ export default function AddBubble({ cell, compact = false, onClick }: Props) {
         {compact ? null : (
           <span
             className="mt-1.5 block text-center font-bold leading-tight text-arc-ink"
-            style={{ fontSize: cell < 84 ? 10 : 12, height: LABEL_H - 6 }}
+            style={{ fontSize: cell < 84 ? 10 : cell < 140 ? 12 : 15, height: LABEL_H - 6 }}
           >
             Add
           </span>

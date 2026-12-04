@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Star } from 'lucide-react'
 import type { Member } from '@/data/types'
 import { initialsOf, tileColor } from '@/lib/favicon'
-import { circleSize, LABEL_H, rimSize } from './bubbleMetrics'
+import { circleSize, LABEL_H, rimSize, starMetrics } from './bubbleMetrics'
 
 interface Props {
   member: Member
@@ -14,8 +14,9 @@ interface Props {
 /** Arc House Architect badge: one star per tier, along the lower arc of the circle. */
 function TierStars({ tier, d }: { tier: number; d: number }) {
   if (tier < 1) return null
-  const size = Math.max(Math.min(11, d * 0.3), Math.round(d * 0.24))
-  const step = 22
+  const { size, radius } = starMetrics(d)
+  // Wider apart on small circles so neighbouring stars do not cover each other.
+  const step = (Math.asin(Math.min(1, (size * 0.85) / (2 * radius))) * 360) / Math.PI
   const start = 90 - (step * (tier - 1)) / 2
   const r = d / 2
 
@@ -30,7 +31,7 @@ function TierStars({ tier, d }: { tier: number; d: number }) {
             size={size}
             strokeWidth={2}
             className="absolute z-10 fill-[#ffc531] text-white drop-shadow-[0_2px_3px_rgba(45,105,195,0.45)]"
-            style={{ left: r + r * Math.cos(angle) - size / 2, top: r + r * Math.sin(angle) - size / 2 }}
+            style={{ left: r + radius * Math.cos(angle) - size / 2, top: r + radius * Math.sin(angle) - size / 2 }}
           />
         )
       })}
@@ -73,7 +74,7 @@ export default function MemberBubble({ member, cell, compact = false }: Props) {
       {compact ? null : (
         <span
           className="mt-1.5 block max-w-full truncate px-1 text-center font-bold leading-tight text-arc-ink"
-          style={{ fontSize: cell < 84 ? 10 : 12, height: LABEL_H - 6 }}
+          style={{ fontSize: cell < 84 ? 10 : cell < 140 ? 12 : 15, height: LABEL_H - 6 }}
         >
           {member.name}
         </span>

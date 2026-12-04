@@ -2,8 +2,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   forceCollide,
   forceSimulation,
-  forceX,
-  forceY,
   type Simulation,
   type SimulationNodeDatum,
 } from 'd3-force'
@@ -11,14 +9,14 @@ import type { BoardItem } from '@/data/types'
 import MemberBubble from './MemberBubble'
 import ProjectBubble from './ProjectBubble'
 import AddBubble from './AddBubble'
-import { COMPACT_W, MAX_CELL, MIN_CELL } from './bubbleMetrics'
-import { compactLayout, compactPoint } from './compactLayout'
+import { circleSize } from './bubbleMetrics'
+import { boardLayout, placeBubbles } from './boardLayout'
 
 interface SimNode extends SimulationNodeDatum {
   key: string
-  /** Corner anchor for the + bubbles. */
-  tx?: number
-  ty?: number
+  /** The bubble's place in the grid. */
+  tx: number
+  ty: number
   x: number
   y: number
 }
@@ -38,11 +36,7 @@ interface Props {
   onAdd: () => void
 }
 
-const DENSITY = 0.55
 const CORNERS = ['add:t', 'add:b', 'add:l', 'add:r'] as const
-const CORNER_PAD = 6
-/** Tighter fill for a board that scrolls; spare height would show as a gap above the cluster. */
-const SCROLL_DENSITY = 0.66
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -76,99 +70,51 @@ export default function BubbleBoard({
     return () => ro.disconnect()
   }, [])
 
-  const compact = box.w > 0 && box.w < COMPACT_W
-  // Phones: a still honeycomb sized so everyone fits, with a single + bubble after the last one.
-  const grid = useMemo(
-    () => (compact ? compactLayout(total + 1, box.w, box.h) : null),
-    [compact, total, box],
-  )
-  const addKeys = compact ? CORNERS.slice(0, 1) : CORNERS
-
-  const { cell, stageH } = useMemo(() => {
-    if (grid) return { cell: grid.cell, stageH: grid.height }
-    const n = Math.max(total, 1) + CORNERS.length
-    const { w, h } = box
-    if (w === 0 || h === 0) return { cell: MIN_CELL, stageH: h }
-    const ideal = Math.sqrt((4 * DENSITY * w * h) / (n * Math.PI))
-    const c = Math.min(MAX_CELL, Math.max(MIN_CELL, ideal))
-    const needed = (n * Math.PI * c * c) / 4 / SCROLL_DENSITY / w
-    return { cell: Math.round(c), stageH: Math.max(h, Math.ceil(needed)) }
-  }, [box, total, grid])
-
+  // Every screen: the biggest grid that shows everyone without scrolling.
+  const grid = useMemo(() => boardLayout(total, CORNERS.length, box.w, box.h), [total, box])
+  const { compact, cell } = grid
   const stageW = box.w
+  const stageH = box.h
+  const addKeys = compact ? CORNERS.slice(0, 1) : CORNERS
 
   useEffect(() => {
     if (stageW === 0 || stageH === 0) return
     const r = cell / 2
-    if (grid) {
-      const keys = [...items.map((item) => item.key), CORNERS[0]]
-      keys.forEach((key, i) => {
-        const at = compactPoint(grid, i, keys.length, stageW)
-        positions.current.set(key, at)
-        const el = els.current.get(key)
-        if (el) el.style.transform = `translate3d(${at.x - r}px, ${at.y - r}px, 0)`
-      })
+    const homes = placeBubbles(grid, items.map((item) => item.key), addKeys, stageW)
+    const draw = (key: string, x: number, y: number) => {
+      positions.current.set(key, { x, y })
+      const el = els.current.get(key)
+      if (el) el.style.transform = `translate3d(${x - r}px, ${y - r}px, 0)`
+    }
+    // Phones are too tight to drift: bubbles sit exactly in their places.
+    if (compact || reduced) {
+      for (const [key, at] of homes) draw(key, at.x, at.y)
       return
     }
-    const nodes: SimNode[] = items.map((item) => {
-      const known = positions.current.get(item.key)
-      const spread = Math.min(stageW, stageH) * 0.25
-      return {
-        key: item.key,
-        x: known ? Math.min(Math.max(known.x, r), stageW - r) : stageW / 2 + (Math.random() - 0.5) * spread,
-        y: known ? Math.min(Math.max(known.y, r), stageH - r) : stageH / 2 + (Math.random() - 0.5) * spread,
-      }
-    })
 
-    const edge = r + CORNER_PAD
-    const corners: SimNode[] = CORNERS.map((key) => {
-      // Middle of the top, bottom, left and right edges.
-      const x = key === 'add:l' ? edge : key === 'add:r' ? stageW - edge : stageW / 2
-      const y = key === 'add:t' ? edge : key === 'add:b' ? stageH - edge : stageH / 2
-      const known = positions.current.get(key)
-      return {
-        key,
-        x: known ? Math.min(Math.max(known.x, r), stageW - r) : x,
-        y: known ? Math.min(Math.max(known.y, r), stageH - r) : y,
-        tx: x,
-        ty: y,
-      }
+    const nodes: SimNode[] = [...homes].map(([key, at]) => {
+      const from = positions.current.get(key) ?? at
+      return { key, x: from.x, y: from.y, tx: at.x, ty: at.y }
     })
-    nodes.unshift(...corners)
-    // Corner + bubbles float like the others but are pulled back to their corner.
-    const anchor = () => {
-      for (const n of corners) {
-        n.vx = (n.vx ?? 0) + (n.tx! - n.x) * 0.06
-        n.vy = (n.vy ?? 0) + (n.ty! - n.y) * 0.06
-      }
-    }
-
-    const aspect = Math.min(stageH / stageW, 1)
-    const inverse = Math.min(stageW / stageH, 1)
-    const wander = () => {
-      if (pausedRef.current || reduced) return
+    // Bubbles float around their own place and are pulled back to it.
+    const float = () => {
       for (const n of nodes) {
-        if (n.fx != null) continue
-        n.vx = (n.vx ?? 0) + (Math.random() - 0.5) * 0.14
-        n.vy = (n.vy ?? 0) + (Math.random() - 0.5) * 0.14
+        n.vx = (n.vx ?? 0) + (n.tx - n.x!) * 0.06
+        n.vy = (n.vy ?? 0) + (n.ty - n.y!) * 0.06
+        if (pausedRef.current) continue
+        n.vx += (Math.random() - 0.5) * 0.14
+        n.vy += (Math.random() - 0.5) * 0.14
       }
     }
 
     const sim = forceSimulation<SimNode>(nodes)
       .velocityDecay(0.4)
-      .force('x', forceX<SimNode>(stageW / 2).strength((n) => (n.tx == null ? 0.03 * aspect : 0)))
-      .force('y', forceY<SimNode>(stageH / 2).strength((n) => (n.ty == null ? 0.03 * inverse : 0)))
-      .force('anchor', anchor)
-      .force('collide', forceCollide<SimNode>(r + 2).strength(1).iterations(3))
-      .force('wander', wander)
-      .alphaTarget(reduced || pausedRef.current ? 0 : 0.012)
+      .force('float', float)
+      .force('collide', forceCollide<SimNode>(circleSize(cell, false) / 2 + 2).strength(1))
+      .alphaTarget(pausedRef.current ? 0 : 0.012)
       .on('tick', () => {
         for (const n of nodes) {
-          n.x = Math.min(Math.max(n.x, r), stageW - r)
-          n.y = Math.min(Math.max(n.y, r), stageH - r)
-          positions.current.set(n.key, { x: n.x, y: n.y })
-          const el = els.current.get(n.key)
-          if (el) el.style.transform = `translate3d(${n.x - r}px, ${n.y - r}px, 0)`
+          draw(n.key, Math.min(Math.max(n.x!, r), stageW - r), Math.min(Math.max(n.y!, r), stageH - r))
         }
       })
 
@@ -177,6 +123,7 @@ export default function BubbleBoard({
       sim.stop()
       simRef.current = null
     }
+    // addKeys follows compact, which is part of grid.
   }, [items, cell, stageW, stageH, reduced, grid])
 
   useEffect(() => {

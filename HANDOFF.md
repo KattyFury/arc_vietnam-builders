@@ -12,8 +12,8 @@ Arc Vietnam Builder Bubbles: React + Vite site on Cloudflare Workers. No wallet 
 Buttons and links: blue fill + white text; bubbles keep only their wobble. Block at the end of the stylesheet; keep it last. Only a few elements mouse-over tested, no full visual pass.
 New `CF_API_TOKEN` in keys.env (2026-12-04): read check passed (`wrangler deployments list`, passed as `CLOUDFLARE_API_TOKEN`); no deploy run with it yet.
 
-## Phone layout (2026-12-04, live)
-Boards under 640px: still honeycomb, no names, one `+` at the end, everyone always on one screen, no minimum size (Hiếu: more builders = smaller bubbles; about 27px at 300 on a 390 wide phone) (`components/compactLayout.ts`). Tested in Chrome emulation 390x750 and 360x640, not on a real phone.
+## Layout, every screen (2026-12-04, live)
+`components/boardLayout.ts`: biggest offset-row grid that fits everyone, never scrolls (Hiếu: more builders = smaller bubbles). With names: bubbles float around their place, 4 `+`. Compact (under 640px wide or cell under 70px): still honeycomb, no names, one `+`. Tested by Chrome emulation 360x640 to 2560x1300, not on a real phone.
 
 ## Export and avatars (2026-12-04, live)
 - Camera button bottom right saves the board as PNG (`src/lib/exportBoard.ts`; site icons via `/api/icon`).
@@ -44,7 +44,6 @@ Own "soft bubble" style, approved 2026-12-01. It does not use the nguyen0xhieu d
 ## Behaviour notes
 
 - Favicon service: a site with no icon returns 404 with a 16px globe that still loads, so `isMissingFavicon` (`src/lib/favicon.ts`) treats it as missing and shows initials.
-- A scrolling board uses `SCROLL_DENSITY` (`BubbleBoard.tsx`) so no gap opens above the bubbles.
 
 ## Known
 
@@ -64,7 +63,6 @@ Own "soft bubble" style, approved 2026-12-01. It does not use the nguyen0xhieu d
 
 1. Re-arrange the bubbles (planned 2026-12-05). Ask what decides order/size. Hiếu mentioned a full copy of each profile page; path unknown.
 2. Hiếu to decide: list the 4 Circle staff? Some project links were dead or locked on 12-04 (see the review sheet).
-3. Hiếu to check the 4 edge `+` bubbles on the live site (tuning: anchor strength 0.06 in `BubbleBoard.tsx`).
 
 ## Gotchas
 

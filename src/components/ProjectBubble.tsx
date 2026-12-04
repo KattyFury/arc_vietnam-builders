@@ -50,7 +50,7 @@ export default function ProjectBubble({ project, cell, compact = false }: Props)
       {compact ? null : (
         <span
           className="mt-1.5 block max-w-full truncate px-1 text-center font-bold leading-tight text-arc-ink"
-          style={{ fontSize: cell < 84 ? 10 : 12, height: LABEL_H - 6 }}
+          style={{ fontSize: cell < 84 ? 10 : cell < 140 ? 12 : 15, height: LABEL_H - 6 }}
         >
           {project.name}
         </span>
