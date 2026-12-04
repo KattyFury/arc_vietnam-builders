@@ -10,7 +10,7 @@ Arc Vietnam Builder Bubbles: static React + Vite site. No wallet UI, no contract
 
 ## Hover (2026-12-03, live)
 Buttons and links: blue fill + white text; bubbles keep only their wobble. Block at the end of the stylesheet; keep it last. Only a few elements mouse-over tested, no full visual pass.
-`CF_API_TOKEN` in keys.env was rejected on 2026-12-03 (authentication error); deployed with the machine's own wrangler login. Token still needs replacing.
+New `CF_API_TOKEN` in keys.env (2026-12-04): read check passed (`wrangler deployments list`, passed as `CLOUDFLARE_API_TOKEN`); no deploy run with it yet.
 
 ## Design
 
