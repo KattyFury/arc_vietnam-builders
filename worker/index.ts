@@ -58,9 +58,23 @@ async function createReport(request: Request, env: Env): Promise<Response> {
   return json({ ok: true })
 }
 
+/** Site icons for the picture export, only for sites listed on the board. */
+async function icon(domain: string): Promise<Response> {
+  const host = (url: string) => new URL(url).hostname.replace(/^www\./, '')
+  const listed = roster.members.some((m) => m.projects.some((p) => host(p.url) === domain))
+  if (!listed) return json({ error: 'not_found' }, 404)
+  const res = await fetch(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`)
+  // A site without an icon gets a 404 whose body is a placeholder globe: drop it.
+  if (!res.ok) return json({ error: 'no_icon' }, 404)
+  return new Response(res.body, {
+    headers: { 'content-type': res.headers.get('content-type') ?? 'image/png', 'cache-control': 'public, max-age=86400' },
+  })
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const { pathname } = new URL(request.url)
+    const { pathname, searchParams } = new URL(request.url)
+    if (pathname === '/api/icon' && request.method === 'GET') return icon(searchParams.get('domain') ?? '')
     if (pathname === '/api/report' && request.method === 'POST') return createReport(request, env)
 
     if (pathname.startsWith('/api/admin/')) {

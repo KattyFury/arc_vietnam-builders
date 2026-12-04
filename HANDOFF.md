@@ -12,6 +12,11 @@ Arc Vietnam Builder Bubbles: React + Vite site on Cloudflare Workers. No wallet 
 Buttons and links: blue fill + white text; bubbles keep only their wobble. Block at the end of the stylesheet; keep it last. Only a few elements mouse-over tested, no full visual pass.
 New `CF_API_TOKEN` in keys.env (2026-12-04): read check passed (`wrangler deployments list`, passed as `CLOUDFLARE_API_TOKEN`); no deploy run with it yet.
 
+## Export and avatars (2026-12-04, live)
+- Camera button bottom right saves the board as PNG (`src/lib/exportBoard.ts`; site icons via `/api/icon`).
+- 49 avatars are stored in `public/avatars`; 29 members still load from unavatar.io (429 when fetching). Those show initials in the export.
+- unavatar.io allows about 25 uncached requests per IP per window. Never set `crossOrigin` on avatar images: it skips their cache (broke avatars once, fixed). Do not work around the limit; retry after it resets or ask Hiếu about another picture source.
+
 ## Stars (2026-12-04, live)
 Stars under a bubble = Architect badge tier from the 12-02 data (`tier` in `members.json`, max 3; 10 none, 41 one, 27 two). Replaced the project dots. Does not update by itself.
 

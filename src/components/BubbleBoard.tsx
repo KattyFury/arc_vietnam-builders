@@ -169,7 +169,7 @@ export default function BubbleBoard({
       ref={wrapRef}
       className="scroll-hide relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
     >
-      <div className="relative w-full" style={{ height: stageH || '100%' }}>
+      <div data-stage className="relative w-full" style={{ height: stageH || '100%' }}>
         {items.map((item) => {
           const label = item.project
             ? `${item.project.name}, by ${item.member.name}`
@@ -177,6 +177,7 @@ export default function BubbleBoard({
           return (
             <div
               key={item.key}
+              data-key={item.key}
               ref={(el) => {
                 if (el) {
                   els.current.set(item.key, el)

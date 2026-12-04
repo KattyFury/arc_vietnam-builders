@@ -5,6 +5,9 @@ import ModeSwitch from '@/components/ModeSwitch'
 import Toolbar from '@/components/Toolbar'
 import AddDialog from '@/components/AddDialog'
 import ReportDialog from '@/components/ReportDialog'
+import { Camera } from 'lucide-react'
+import { toast } from 'sonner'
+import { exportBoard } from '@/lib/exportBoard'
 import { useRoster } from '@/data/useRoster'
 import {
   COMMUNITY,
@@ -32,6 +35,7 @@ export default function App() {
   const [active, setActive] = useState<Active | null>(null)
   const [adding, setAdding] = useState(false)
   const [reporting, setReporting] = useState<Member | null>(null)
+  const [exporting, setExporting] = useState(false)
   const roster = useRoster()
   const { builders } = roster
   const projectCount = useMemo(() => builders.reduce((n, m) => n + m.projects.length, 0), [builders])
@@ -51,6 +55,21 @@ export default function App() {
   )
 
   const shown = active && visible.some((v) => v.key === active.item.key) ? active : null
+
+  const exportPicture = async () => {
+    setExporting(true)
+    try {
+      await exportBoard(
+        visible,
+        `${COMMUNITY} Builder Bubbles`,
+        `${builders.length} builders · ${projectCount} projects · avnb.0xhieu.xyz`,
+      )
+    } catch {
+      toast.error('Could not export the picture.')
+    } finally {
+      setExporting(false)
+    }
+  }
 
   const activeRef = useRef<Active | null>(null)
   useEffect(() => {
@@ -183,9 +202,21 @@ export default function App() {
             setMode(m)
           }}
         />
-        <p className="hidden min-w-0 truncate text-[11px] text-arc-subtle sm:block">
-          {IS_SAMPLE ? 'Showing sample data. ' : ''}Tap a + bubble to add a person or a project.
-        </p>
+        <div className="flex min-w-0 items-center gap-3">
+          <p className="hidden min-w-0 truncate text-[11px] text-arc-subtle sm:block">
+            {IS_SAMPLE ? 'Showing sample data. ' : ''}Tap a + bubble to add a person or a project.
+          </p>
+          <button
+            type="button"
+            onClick={() => void exportPicture()}
+            disabled={exporting || visible.length === 0}
+            aria-label="Export picture"
+            title="Export picture"
+            className="soft flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-white bg-white/80 text-arc-ink disabled:opacity-50"
+          >
+            <Camera size={18} aria-hidden="true" />
+          </button>
+        </div>
       </footer>
 
       {reporting ? <ReportDialog member={reporting} onClose={closeReport} /> : null}
