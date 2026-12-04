@@ -1,5 +1,5 @@
 {
-  "_readme": "Edit this file to add people. Each member needs an id and a name. Optional: avatar (image URL; defaults to their X profile picture when x is set), bio, tags, arcHouse (profile URL), x (profile URL), projects [{ name, url, logo? }].",
+  "_readme": "Edit this file to add people. Each member needs an id and a name. Optional: avatar (image URL; defaults to their X profile picture when x is set), bio, tags, tier (Architect badge, 1 to 3 stars), arcHouse (profile URL), x (profile URL), projects [{ name, url, logo? }].",
   "community": "Arc Vietnam",
   "isSample": false,
   "members": [
@@ -15,7 +15,8 @@
           "name": "Arc Broadcast",
           "url": "https://arc-broadcast.vercel.app/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "christopher-ekom-btcmoney-4uuihvilre",
@@ -29,7 +30,8 @@
           "name": "UnitFlow",
           "url": "https://www.unitflow.finance/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "khoa-cao-rmut8xa4ql",
@@ -71,7 +73,8 @@
           "name": "Stabio Flow",
           "url": "https://www.stabioflow.xyz/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "quoc-nguyen-viet-om9wdna8jo",
@@ -141,7 +144,8 @@
           "name": "Keryx",
           "url": "https://keryx.cc/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "thanh-le-9n36brme0v",
@@ -155,7 +159,8 @@
           "name": "CreatorHub",
           "url": "https://creatorhub.best/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "tran-thuy-j75gs9xonl",
@@ -169,7 +174,8 @@
           "name": "Arc AI Agent",
           "url": "https://arcaiagent.xyz/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "torin-559-nf5ylb4krc",
@@ -183,7 +189,8 @@
           "name": "FIMO Pay",
           "url": "https://fimo-pay-v0.vercel.app/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "handles-x-iuqdjj8jvz",
@@ -197,7 +204,8 @@
           "name": "CerealAI",
           "url": "https://cerealai.netlify.app/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "kay-d-d95fg72n9b",
@@ -211,7 +219,8 @@
           "name": "Pons Network",
           "url": "https://pons.sh/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "toan-nhu-0jradhlrwe",
@@ -225,7 +234,8 @@
           "name": "Mermail",
           "url": "https://mermail.app/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "minh-ho-78oiqaltrs",
@@ -239,7 +249,8 @@
           "name": "Triparc",
           "url": "https://www.triparc.online/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "still-gm-ldgp4jb4v3",
@@ -253,7 +264,8 @@
           "name": "LuckyPot",
           "url": "https://luckypot.cc/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "long-le-82kz1lahrp",
@@ -267,7 +279,8 @@
           "name": "Hedgora",
           "url": "https://www.hedgora.xyz/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "daniel-pham-wp1vjf4tiy",
@@ -281,7 +294,8 @@
           "name": "Exerlayer",
           "url": "https://exerlayer.vercel.app"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "henry-6whfjde36i",
@@ -295,7 +309,8 @@
           "name": "ArcVision",
           "url": "https://www.arcvision.xyz/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "le-thanh-d6zwhgsvtv",
@@ -323,7 +338,8 @@
           "name": "PupuWeb3",
           "url": "https://www.pupuweb3.com/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "ha-manh-mj2kbh1ps5",
@@ -337,7 +353,8 @@
           "name": "Vietphin",
           "url": "https://vietphin.netlify.app/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "anh-tu-y875u2ingk",
@@ -351,7 +368,8 @@
           "name": "StyleLock",
           "url": "https://style-lock-dusky.vercel.app/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "long-dc-dgtjlk9qdh",
@@ -365,7 +383,8 @@
           "name": "Prizee",
           "url": "https://prizee.xyz"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "motaleb-hossain-l9o7xena6l",
@@ -379,7 +398,8 @@
           "name": "ArcSender",
           "url": "https://arcsender.xyz/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "thanh-tran-xe9o5gpoct",
@@ -393,7 +413,8 @@
           "name": "MemeRoast",
           "url": "https://memeroast.xyz/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "nam-nguyen-z3kl2gw1da",
@@ -421,7 +442,8 @@
           "name": "BUFI",
           "url": "https://bu.finance"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "duc-quan-tran-txnc55jj1h",
@@ -435,7 +457,8 @@
           "name": "Dark Route",
           "url": "https://www.darkroute.top/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "mai-quoc-binh-aglh79xsrl",
@@ -449,7 +472,8 @@
           "name": "MMArena",
           "url": "https://mmarena.online/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "trung-duc-kgrexedbm1",
@@ -467,7 +491,8 @@
           "name": "Arena ISS",
           "url": "https://arenaiss.xyz"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "chuan-thien-xqtvv615b5",
@@ -481,7 +506,8 @@
           "name": "FlowLock",
           "url": "https://flow-lock-gamma.vercel.app"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "nhat-khanh-p8v9s5mzvy",
@@ -495,7 +521,8 @@
           "name": "ArcNest",
           "url": "https://arcnest-home.pages.dev/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "thai-do-f0pu74unxh",
@@ -509,7 +536,8 @@
           "name": "ARC News",
           "url": "https://arc-news.vercel.app/en"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "miley-nguyen-fse4hzp4jk",
@@ -523,7 +551,8 @@
           "name": "LootClaim",
           "url": "https://www.lootclaim.xyz/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "nguyen-minh-huy-rds3uyhvam",
@@ -537,7 +566,8 @@
           "name": "FlowUSD",
           "url": "https://flowusdapp.vercel.app/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "huy-manh-nguyen-6e4wingd2k",
@@ -551,7 +581,8 @@
           "name": "Statio",
           "url": "https://arcstation.xyz"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "thang-villas-stp0g2v33r",
@@ -565,7 +596,8 @@
           "name": "MironPay",
           "url": "https://mironpay.xyz/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "panchanan-vijay-pal-90k8unrg46",
@@ -579,7 +611,8 @@
           "name": "XyloNet",
           "url": "https://www.xylonet.xyz/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "hoang-long-n510vixjz0",
@@ -593,7 +626,8 @@
           "name": "TapTip",
           "url": "https://taptip.fun"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "anh-luong-zr3kv2n0zm",
@@ -607,7 +641,8 @@
           "name": "LumenFi",
           "url": "https://lumenfi.pages.dev/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "bong-pink-06tip9uyn7",
@@ -621,7 +656,8 @@
           "name": "Sabi",
           "url": "https://sabi-arc.vercel.app/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "hoang-dao-fujitora-0zhwae6fqy",
@@ -635,7 +671,8 @@
           "name": "ChainMap",
           "url": "https://arcmap-final.vercel.app/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "liem-chau-vedrk846k1",
@@ -649,7 +686,8 @@
           "name": "Bubble",
           "url": "https://bubblearc.xyz"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "le-van-tuy-r6t60lrd1h",
@@ -663,7 +701,8 @@
           "name": "DeFi Recipes",
           "url": "https://www.defirecipes.com"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "khois-vo-c8duhowkf2",
@@ -677,7 +716,8 @@
           "name": "Vero",
           "url": "https://verofi.vercel.app/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "duong-sang-i096qyhpqx",
@@ -691,7 +731,8 @@
           "name": "AuraOn",
           "url": "https://AuraOn.xyz/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "trong-duc-nguyen-fjxuwmwrkp",
@@ -705,7 +746,8 @@
           "name": "FluxAgent",
           "url": "https://flux-agent.xyz/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "trung-kts-xlvd9hs0m7",
@@ -719,7 +761,8 @@
           "name": "GigaWork",
           "url": "https://gigawork.xyz/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "thu-phuong-ngo-id1xbdv6cd",
@@ -733,7 +776,8 @@
           "name": "Arklake",
           "url": "https://www.arklake.site/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "le-van-hung-khzln0qdd9",
@@ -747,7 +791,8 @@
           "name": "StoreScope AI",
           "url": "https://storescope-ai.vercel.app/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "tran-bo-4zdrvrg25z",
@@ -761,7 +806,8 @@
           "name": "BoPay",
           "url": "https://boarcpay.vercel.app/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "hieu-nguyen-p3v1lnhgop",
@@ -779,7 +825,8 @@
           "name": "ezwallet",
           "url": "https://ezwallet.cash"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "adam-z-2fcb3q2co0",
@@ -793,7 +840,8 @@
           "name": "Arc Nexus",
           "url": "https://arc-nexus-hub.vercel.app"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "thanh-han-f9gqc1rv7w",
@@ -807,7 +855,8 @@
           "name": "CRAPAY",
           "url": "https://crapay.xyz/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "anh-dang-ug3u8hikob",
@@ -821,7 +870,8 @@
           "name": "Amonix Wallet",
           "url": "https://amonixwallet.com/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "phong-vu-8o0qd8l9db",
@@ -835,7 +885,8 @@
           "name": "Settle",
           "url": "https://getsettle.vercel.app"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "lecter-vu-cpgz850i7k",
@@ -849,7 +900,8 @@
           "name": "Vitael",
           "url": "https://www.vitael.xyz/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "roman-bos-4yarq9iali",
@@ -863,7 +915,8 @@
           "name": "Spheroid Universe",
           "url": "https://spheroiduniverse.io/"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "leonix0x-ta-v50auhtenv",
@@ -877,7 +930,8 @@
           "name": "ArcQRPay",
           "url": "https://arcqrpay-lyart.vercel.app"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "hai-xuan-warg-bmf96qq1e5",
@@ -891,7 +945,8 @@
           "name": "Payna",
           "url": "https://heypayna.xyz"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "duy-giap-j0ka1s69ah",
@@ -905,7 +960,8 @@
           "name": "LinkFi",
           "url": "https://linkfi.space"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "nguyen-thanh-ha-x4so3y7wsj",
@@ -927,7 +983,8 @@
           "name": "Float",
           "url": "https://float-arc.vercel.app"
         }
-      ]
+      ],
+      "tier": 2
     },
     {
       "id": "panda-beo-s1py9x6x5x",
@@ -941,7 +998,8 @@
           "name": "ArcTask Pay",
           "url": "https://arctask-pay.vercel.app"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "quoc-vuong-w98helvan3",
@@ -955,7 +1013,8 @@
           "name": "HushCash",
           "url": "https://link3.to/4VRMFC0T"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "minh-duy-ezlsnbpha3",
@@ -969,7 +1028,8 @@
           "name": "FusePay",
           "url": "https://fusepayapp.space"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "phuc-thanh-emknp5y2hp",
@@ -983,7 +1043,8 @@
           "name": "Aura DCA",
           "url": "https://aura-dca.xyz"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "tran-hoa-otaj4kogwq",
@@ -997,7 +1058,8 @@
           "name": "Pilot Finance",
           "url": "https://web-self-nine-65.vercel.app"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "hai-phan-l3bx5xojsa",
@@ -1011,7 +1073,8 @@
           "name": "Arc Ecosystem",
           "url": "https://arc-ecosystem.vercel.app"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "rot-nguyen-c5mycjkojc",
@@ -1025,7 +1088,8 @@
           "name": "Shiny",
           "url": "https://shinyfi.site"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "c-nga-c6w8euwic2",
@@ -1039,7 +1103,8 @@
           "name": "Ave.ai",
           "url": "https://ave.ai/"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "sophia-gems-uhqs46otly",
@@ -1053,7 +1118,8 @@
           "name": "Arc Vietnam Builder Network",
           "url": "https://arcbuilder.vercel.app"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "le-khanh-toan-3j9fh6lnlh",
@@ -1067,7 +1133,8 @@
           "name": "ArcStream",
           "url": "https://arcstream-spoodiezs-projects.vercel.app"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "zuobai-le-urc5lgngqo",
@@ -1081,7 +1148,8 @@
           "name": "Auto-Payment Agent",
           "url": "https://apa-rosy-phi.vercel.app"
         }
-      ]
+      ],
+      "tier": 1
     },
     {
       "id": "ken-crypto-56yfdizk1f",

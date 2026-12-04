@@ -15,6 +15,8 @@ export interface Member {
   avatar?: string
   bio: string
   tags: string[]
+  /** Arc House Architect badge tier shown as stars, 0 to 3. */
+  tier: number
   arcHouse?: string
   x?: string
   projects: Project[]
@@ -41,6 +43,7 @@ export interface RawMember {
   avatar?: string
   bio?: string
   tags?: string[]
+  tier?: number
   arcHouse?: string
   x?: string
   projects?: RawProject[]
@@ -83,6 +86,7 @@ export function parseMembers(file: RawFile): Member[] {
       name,
       avatar: m.avatar?.trim() || xAvatar(x),
       x,
+      tier: Math.min(3, Math.max(0, Math.trunc(Number(m.tier) || 0))),
       bio: (m.bio ?? '').trim(),
       tags: (m.tags ?? []).map((t) => t.trim().toLowerCase()).filter(Boolean),
       arcHouse: m.arcHouse?.trim() || undefined,

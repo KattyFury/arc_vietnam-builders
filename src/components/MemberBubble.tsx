@@ -1,9 +1,8 @@
 import { useState } from 'react'
+import { Star } from 'lucide-react'
 import type { Member } from '@/data/types'
-import { dotColor, initialsOf, tileColor } from '@/lib/favicon'
+import { initialsOf, tileColor } from '@/lib/favicon'
 import { LABEL_H } from './bubbleMetrics'
-
-const MAX_DOTS = 6
 
 interface Props {
   member: Member
@@ -11,43 +10,27 @@ interface Props {
   cell: number
 }
 
-/** One dot per project, spaced along the lower arc of the circle. */
-function ProjectDots({ member, d }: { member: Member; d: number }) {
-  const total = member.projects.length
-  if (total === 0) return null
-  const overflow = total > MAX_DOTS
-  const shown = overflow ? MAX_DOTS - 1 : total
-  const count = overflow ? MAX_DOTS : total
-  const dot = Math.max(8, Math.round(d * 0.15))
-  const step = Math.min(24, 120 / Math.max(count - 1, 1))
-  const start = 90 - (step * (count - 1)) / 2
+/** Arc House Architect badge: one star per tier, along the lower arc of the circle. */
+function TierStars({ tier, d }: { tier: number; d: number }) {
+  if (tier < 1) return null
+  const size = Math.max(12, Math.round(d * 0.24))
+  const step = 22
+  const start = 90 - (step * (tier - 1)) / 2
   const r = d / 2
 
   return (
     <>
-      {Array.from({ length: count }, (_, i) => {
+      {Array.from({ length: tier }, (_, i) => {
         const angle = ((start + step * i) * Math.PI) / 180
-        const cx = r + r * Math.cos(angle)
-        const cy = r + r * Math.sin(angle)
-        const isMore = overflow && i === count - 1
-        const size = isMore ? dot + 8 : dot
         return (
-          <span
-            key={isMore ? 'more' : member.projects[i].id}
+          <Star
+            key={i}
             aria-hidden="true"
-            className="absolute flex items-center justify-center rounded-full z-10 font-extrabold tabular-nums text-arc-ink"
-            style={{
-              width: size,
-              height: size,
-              left: cx - size / 2,
-              top: cy - size / 2,
-              fontSize: Math.max(7, Math.round(d * 0.1)),
-              background: isMore ? '#dcebff' : dotColor(member.projects[i].name),
-              boxShadow: '0 0 0 2px #fff, 0 2px 6px rgba(45,105,195,0.35)',
-            }}
-          >
-            {isMore ? `+${total - shown}` : null}
-          </span>
+            size={size}
+            strokeWidth={2}
+            className="absolute z-10 fill-[#ffc531] text-white drop-shadow-[0_2px_3px_rgba(45,105,195,0.45)]"
+            style={{ left: r + r * Math.cos(angle) - size / 2, top: r + r * Math.sin(angle) - size / 2 }}
+          />
         )
       })}
     </>
@@ -84,7 +67,7 @@ export default function MemberBubble({ member, cell }: Props) {
           )}
           </div>
         </div>
-        <ProjectDots member={member} d={d} />
+        <TierStars tier={member.tier} d={d} />
       </div>
       <span
         className="mt-1.5 block max-w-full truncate px-1 text-center font-bold leading-tight text-arc-ink"

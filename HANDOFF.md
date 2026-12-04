@@ -12,6 +12,9 @@ Arc Vietnam Builder Bubbles: React + Vite site on Cloudflare Workers. No wallet 
 Buttons and links: blue fill + white text; bubbles keep only their wobble. Block at the end of the stylesheet; keep it last. Only a few elements mouse-over tested, no full visual pass.
 New `CF_API_TOKEN` in keys.env (2026-12-04): read check passed (`wrangler deployments list`, passed as `CLOUDFLARE_API_TOKEN`); no deploy run with it yet.
 
+## Stars (2026-12-04, live)
+Stars under a bubble = Architect badge tier from the 12-02 data (`tier` in `members.json`, max 3; 10 none, 41 one, 27 two). Replaced the project dots. Does not update by itself.
+
 ## Reports (2026-12-04, live)
 - Person popup -> Report (4 reasons; "more projects" asks a website). Admin: https://avnb.0xhieu.xyz/admin, password = `AVNB_ADMIN_KEY` in keys.env (Worker secret `ADMIN_KEY`).
 - Code: `worker/index.ts`, `worker/schema.sql`, `ReportDialog.tsx`, `Admin.tsx`. D1 `avnb-reports`; 10 reports per IP per hour. Reports only list; acting on one = edit `members.json` and deploy.
