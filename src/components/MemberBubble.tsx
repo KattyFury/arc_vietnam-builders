@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Star } from 'lucide-react'
 import type { Member } from '@/data/types'
 import { initialsOf, tileColor } from '@/lib/favicon'
-import { circleSize, LABEL_H } from './bubbleMetrics'
+import { circleSize, LABEL_H, rimSize } from './bubbleMetrics'
 
 interface Props {
   member: Member
@@ -14,7 +14,7 @@ interface Props {
 /** Arc House Architect badge: one star per tier, along the lower arc of the circle. */
 function TierStars({ tier, d }: { tier: number; d: number }) {
   if (tier < 1) return null
-  const size = Math.max(11, Math.round(d * 0.24))
+  const size = Math.max(Math.min(11, d * 0.3), Math.round(d * 0.24))
   const step = 22
   const start = 90 - (step * (tier - 1)) / 2
   const r = d / 2
@@ -46,7 +46,7 @@ export default function MemberBubble({ member, cell, compact = false }: Props) {
   return (
     <div className={`flex flex-col items-center ${compact ? 'justify-center' : ''}`} style={{ width: cell, height: compact ? cell : undefined }}>
       <div className="relative" style={{ width: d, height: d }}>
-        <div className="soap h-full w-full">
+        <div className="soap h-full w-full" style={{ padding: rimSize(d) }}>
           <div className="h-full w-full overflow-hidden rounded-full" style={{ background: tileColor(member.id) }}>
           {showImage ? (
             <img

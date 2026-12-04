@@ -1,6 +1,6 @@
 // Draws the board as it is arranged on screen (the whole scroll height) into a PNG and downloads it.
 import type { BoardItem } from '@/data/types'
-import { circleSize, LABEL_H } from '@/components/bubbleMetrics'
+import { circleSize, LABEL_H, rimSize } from '@/components/bubbleMetrics'
 import { domainOf, initialsOf, tileColor } from './favicon'
 
 const SCALE = 2
@@ -85,7 +85,7 @@ function drawBubble(
   ctx.fillStyle = rim
   ctx.fill()
 
-  const inner = r - 5
+  const inner = r - rimSize(d)
   ctx.save()
   circle(ctx, cx, cy, inner)
   ctx.clip()
@@ -107,7 +107,7 @@ function drawBubble(
   ctx.restore()
 
   const tier = item.project ? 0 : item.member.tier
-  const size = Math.max(11, Math.round(d * 0.24))
+  const size = Math.max(Math.min(11, d * 0.3), Math.round(d * 0.24))
   for (let i = 0; i < tier; i++) {
     const angle = ((90 - (22 * (tier - 1)) / 2 + 22 * i) * Math.PI) / 180
     star(ctx, cx + r * Math.cos(angle), cy + r * Math.sin(angle), size / 2)

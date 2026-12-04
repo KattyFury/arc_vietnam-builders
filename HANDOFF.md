@@ -13,7 +13,7 @@ Buttons and links: blue fill + white text; bubbles keep only their wobble. Block
 New `CF_API_TOKEN` in keys.env (2026-12-04): read check passed (`wrangler deployments list`, passed as `CLOUDFLARE_API_TOKEN`); no deploy run with it yet.
 
 ## Phone layout (2026-12-04, live)
-Boards under 640px: still honeycomb, no names, one `+` at the end, everyone on one screen (`components/compactLayout.ts`). Tested in Chrome emulation 390x750 and 360x640, not on a real phone.
+Boards under 640px: still honeycomb, no names, one `+` at the end, everyone always on one screen, no minimum size (Hiếu: more builders = smaller bubbles; about 27px at 300 on a 390 wide phone) (`components/compactLayout.ts`). Tested in Chrome emulation 390x750 and 360x640, not on a real phone.
 
 ## Export and avatars (2026-12-04, live)
 - Camera button bottom right saves the board as PNG (`src/lib/exportBoard.ts`; site icons via `/api/icon`).

@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
 import { tileColor } from '@/lib/favicon'
-import { circleSize, LABEL_H } from './bubbleMetrics'
+import { circleSize, LABEL_H, rimSize } from './bubbleMetrics'
 
 interface Props {
   cell: number
@@ -20,7 +20,7 @@ export default function AddBubble({ cell, compact = false, onClick }: Props) {
       style={{ width: cell, height: cell }}
     >
       <div className={`flex flex-col items-center ${compact ? 'justify-center' : ''}`} style={{ width: cell, height: compact ? cell : undefined }}>
-        <div className="soap" style={{ width: d, height: d }}>
+        <div className="soap" style={{ width: d, height: d, padding: rimSize(d) }}>
           <div
             className="flex h-full w-full items-center justify-center rounded-full opacity-90 transition-opacity group-hover:opacity-100"
             style={{ background: tileColor('add') }}

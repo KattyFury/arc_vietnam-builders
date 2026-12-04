@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Project } from '@/data/types'
 import { faviconUrl, initialsOf, isMissingFavicon, tileColor } from '@/lib/favicon'
-import { circleSize, LABEL_H } from './bubbleMetrics'
+import { circleSize, LABEL_H, rimSize } from './bubbleMetrics'
 
 interface Props {
   project: Project
@@ -18,7 +18,7 @@ export default function ProjectBubble({ project, cell, compact = false }: Props)
 
   return (
     <div className={`flex flex-col items-center ${compact ? 'justify-center' : ''}`} style={{ width: cell, height: compact ? cell : undefined }}>
-      <div className="soap" style={{ width: d, height: d }}>
+      <div className="soap" style={{ width: d, height: d, padding: rimSize(d) }}>
         <div
           className="flex h-full w-full items-center justify-center overflow-hidden rounded-full"
           style={{ background: src ? '#ffffff' : tileColor(project.id) }}

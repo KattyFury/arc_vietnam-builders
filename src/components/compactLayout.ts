@@ -1,5 +1,4 @@
-/** Honeycomb for narrow screens: the biggest cell at which `count` bubbles fit without scrolling. */
-const MIN = 36
+/** Honeycomb for narrow screens: the biggest cell at which all `count` bubbles fit, however many. */
 const MAX = 96
 /** Stars hang a little below the last row. */
 const BOTTOM = 6
@@ -9,21 +8,21 @@ export interface CompactGrid {
   cols: number
   /** Distance between row centres. */
   pitch: number
-  /** Board height; taller than the screen only when even the smallest cell does not fit. */
+  /** Board height. */
   height: number
 }
 
 export function compactLayout(count: number, width: number, height: number): CompactGrid {
   const room = height - BOTTOM
   let best = { cell: 0, cols: 1 }
-  for (let cols = 3; cols <= 16; cols++) {
+  for (let cols = 3; cols <= 80; cols++) {
     const rows = Math.ceil(count / cols)
     // Odd rows are shifted by half a cell.
     const cell = Math.min(width / (cols + 0.5), room / ((rows - 1) * 0.866 + 1), MAX)
     if (cell > best.cell) best = { cell, cols }
   }
-  const cell = Math.floor(Math.max(best.cell, MIN))
-  const cols = best.cell < MIN ? Math.max(1, Math.floor(width / MIN - 0.5)) : best.cols
+  const cell = Math.max(1, Math.floor(best.cell))
+  const { cols } = best
   const rows = Math.ceil(count / cols)
   const pitch = Math.max(cell * 0.866, Math.min(cell, (room - cell) / Math.max(rows - 1, 1)))
   return { cell, cols, pitch, height: Math.max(height, Math.ceil((rows - 1) * pitch + cell + BOTTOM)) }
