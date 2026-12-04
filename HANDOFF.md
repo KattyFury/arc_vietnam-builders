@@ -2,6 +2,7 @@
 
 Arc Vietnam Builder Bubbles: React + Vite site on Cloudflare Workers. No wallet UI, no contract; one small report API.
 
+- State (2026-12-05): everything below is live, committed and pushed.
 - Live: https://avnb.0xhieu.xyz (custom domain; old https://arc-vietnam-builders.kattyfury1403.workers.dev still works)
 - Repo: https://github.com/KattyFury/arc_vietnam-builders (branch `main`)
 - Deploy (manual, a push does not deploy): `bunx vite build && npx wrangler deploy` (Cloudflare Workers static assets, `wrangler.jsonc`)
@@ -10,10 +11,9 @@ Arc Vietnam Builder Bubbles: React + Vite site on Cloudflare Workers. No wallet 
 
 ## Hover (2026-12-03, live)
 Buttons and links: blue fill + white text; bubbles keep only their wobble. Block at the end of the stylesheet; keep it last. Only a few elements mouse-over tested, no full visual pass.
-New `CF_API_TOKEN` in keys.env (2026-12-04): read check passed (`wrangler deployments list`, passed as `CLOUDFLARE_API_TOKEN`); no deploy run with it yet.
 
 ## Layout, every screen (2026-12-04, live)
-`components/boardLayout.ts`: biggest offset-row grid that fits everyone, never scrolls (Hiếu: more builders = smaller bubbles). With names: bubbles float around their place, 4 `+`. Compact (under 640px wide or cell under 70px): still honeycomb, no names, one `+`. Tested by Chrome emulation 360x640 to 2560x1300, not on a real phone.
+`components/boardLayout.ts`: biggest offset-row grid that fits everyone, never scrolls (Hiếu: more builders = smaller bubbles). With names: bubbles float around their place, 4 `+`. Compact (under 640px wide or cell under 70px): still honeycomb, no names, one `+`. Tested by Chrome emulation 360x640 to 2560x1300 (circles 40px to 150px). Names take height, so on small laptops the gain is small; hiding names until hover was offered to Hiếu, no answer yet.
 
 ## Export and avatars (2026-12-04, live)
 - Camera button bottom right saves the board as PNG (`src/lib/exportBoard.ts`; site icons via `/api/icon`).
@@ -61,8 +61,9 @@ Own "soft bubble" style, approved 2026-12-01. It does not use the nguyen0xhieu d
 
 ## Next steps
 
-1. Re-arrange the bubbles (planned 2026-12-05). Ask what decides order/size. Hiếu mentioned a full copy of each profile page; path unknown.
-2. Hiếu to decide: list the 4 Circle staff? Some project links were dead or locked on 12-04 (see the review sheet).
+1. Check by hand since the last layout change: PC hover and click, camera button (a real file download was never confirmed, export not re-tested), a real phone.
+2. Re-arrange the bubbles (planned 2026-12-05). Ask what decides order/size. Hiếu mentioned a full copy of each profile page; path unknown.
+3. Hiếu to decide: list the 4 Circle staff? Some project links were dead or locked on 12-04 (see the review sheet).
 
 ## Gotchas
 
