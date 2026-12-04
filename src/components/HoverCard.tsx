@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ExternalLink, X } from 'lucide-react'
-import type { BoardItem, Member } from '@/data/types'
+import { ExternalLink, Flag, X } from 'lucide-react'
+import { BASE_FILE, type BoardItem, type Member } from '@/data/types'
 import { domainOf, faviconUrl, initialsOf, isMissingFavicon, safeHref, tileColor } from '@/lib/favicon'
 
 interface Props {
@@ -10,6 +10,7 @@ interface Props {
   onHoverIn: () => void
   onHoverOut: () => void
   onClose: () => void
+  onReport: (member: Member) => void
 }
 
 const CARD_W = 300
@@ -82,7 +83,7 @@ function LinkRow({ name, url }: { name: string; url: string }) {
   )
 }
 
-export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, onClose }: Props) {
+export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, onClose, onReport }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
   const sheet = typeof window !== 'undefined' && window.innerWidth < 640
@@ -203,6 +204,16 @@ export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, o
           >
             X profile <ExternalLink size={12} aria-hidden="true" />
           </a>
+        ) : null}
+        {/* Reports need a published member; people added in this browser only are not on the server. */}
+        {BASE_FILE.members?.some((m) => m.id === member.id) ? (
+          <button
+            type="button"
+            onClick={() => onReport(member)}
+            className="ml-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-arc-subtle"
+          >
+            <Flag size={12} aria-hidden="true" /> Report
+          </button>
         ) : null}
       </div>
     </div>

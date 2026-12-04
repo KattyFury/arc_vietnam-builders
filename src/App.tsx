@@ -4,6 +4,7 @@ import HoverCard from '@/components/HoverCard'
 import ModeSwitch from '@/components/ModeSwitch'
 import Toolbar from '@/components/Toolbar'
 import AddDialog from '@/components/AddDialog'
+import ReportDialog from '@/components/ReportDialog'
 import { useRoster } from '@/data/useRoster'
 import {
   COMMUNITY,
@@ -11,6 +12,7 @@ import {
   buildItems,
   matchesQuery,
   type BoardItem,
+  type Member,
   type ViewMode,
 } from '@/data/types'
 
@@ -29,6 +31,7 @@ export default function App() {
   const [tag, setTag] = useState<string | null>(null)
   const [active, setActive] = useState<Active | null>(null)
   const [adding, setAdding] = useState(false)
+  const [reporting, setReporting] = useState<Member | null>(null)
   const roster = useRoster()
   const { builders } = roster
   const projectCount = useMemo(() => builders.reduce((n, m) => n + m.projects.length, 0), [builders])
@@ -58,6 +61,7 @@ export default function App() {
     clearTimeout(closeTimer.current)
     clearTimeout(switchTimer.current)
   }, [])
+  const closeReport = useCallback(() => setReporting(null), [])
   const close = useCallback(() => {
     cancelClose()
     setActive(null)
@@ -163,6 +167,10 @@ export default function App() {
             onHoverIn={cancelClose}
             onHoverOut={handleLeave}
             onClose={close}
+            onReport={(member) => {
+              close()
+              setReporting(member)
+            }}
           />
         ) : null}
       </main>
@@ -180,6 +188,7 @@ export default function App() {
         </p>
       </footer>
 
+      {reporting ? <ReportDialog member={reporting} onClose={closeReport} /> : null}
       {adding ? <AddDialog roster={roster} onClose={() => setAdding(false)} /> : null}
     </div>
   )

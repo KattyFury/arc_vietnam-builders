@@ -1,6 +1,6 @@
 # HANDOFF
 
-Arc Vietnam Builder Bubbles: static React + Vite site. No wallet UI, no contract, no backend.
+Arc Vietnam Builder Bubbles: React + Vite site on Cloudflare Workers. No wallet UI, no contract; one small report API.
 
 - Live: https://avnb.0xhieu.xyz (custom domain; old https://arc-vietnam-builders.kattyfury1403.workers.dev still works)
 - Repo: https://github.com/KattyFury/arc_vietnam-builders (branch `main`)
@@ -11,6 +11,10 @@ Arc Vietnam Builder Bubbles: static React + Vite site. No wallet UI, no contract
 ## Hover (2026-12-03, live)
 Buttons and links: blue fill + white text; bubbles keep only their wobble. Block at the end of the stylesheet; keep it last. Only a few elements mouse-over tested, no full visual pass.
 New `CF_API_TOKEN` in keys.env (2026-12-04): read check passed (`wrangler deployments list`, passed as `CLOUDFLARE_API_TOKEN`); no deploy run with it yet.
+
+## Reports (2026-12-04, live)
+- Person popup -> Report (4 reasons; "more projects" asks a website). Admin: https://avnb.0xhieu.xyz/admin, password = `AVNB_ADMIN_KEY` in keys.env (Worker secret `ADMIN_KEY`).
+- Code: `worker/index.ts`, `worker/schema.sql`, `ReportDialog.tsx`, `Admin.tsx`. D1 `avnb-reports`; 10 reports per IP per hour. Reports only list; acting on one = edit `members.json` and deploy.
 
 ## Design
 

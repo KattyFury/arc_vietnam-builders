@@ -21,6 +21,7 @@ import { ConnectKitProvider } from 'connectkit'
 import { Toaster } from 'sonner'
 import { config } from './config'
 import App from './App'
+import Admin from './components/Admin'
 import { installShareSync } from './lib/share'
 import './index.css'
 
@@ -33,7 +34,7 @@ createRoot(document.getElementById('root')!).render(
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
         <ConnectKitProvider>
-          <App />
+          {window.location.pathname.replace(/\/+$/, '') === '/admin' ? <Admin /> : <App />}
           <Toaster position="top-center" />
         </ConnectKitProvider>
       </QueryClientProvider>
