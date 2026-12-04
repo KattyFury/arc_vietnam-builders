@@ -2,11 +2,11 @@
 
 Arc Vietnam Builder Bubbles: static React + Vite site. No wallet UI, no contract, no backend.
 
-- Live: https://arc-vietnam-builders.kattyfury1403.workers.dev
+- Live: https://avnb.0xhieu.xyz (custom domain; old https://arc-vietnam-builders.kattyfury1403.workers.dev still works)
 - Repo: https://github.com/KattyFury/arc_vietnam-builders (branch `main`)
 - Deploy (manual, a push does not deploy): `bunx vite build && npx wrangler deploy` (Cloudflare Workers static assets, `wrangler.jsonc`)
 - Deploy token: `CF_API_TOKEN` + `CF_ACCOUNT_ID` in keys.env (account kattyfury1403). PC has no bun: use `npm i --legacy-peer-deps` (leaves an untracked `package-lock.json`).
-- Data: `src/data/members.json`
+- Data: `src/data/members.json` (2026-12-04: 78 builders, 82 projects; web3 project links from the 12-02 profile database, reviewed by Hiếu; 4 Circle staff not listed). Review sheet: `data/loc-vong-trong.csv` (local only).
 
 ## Hover (2026-12-03, live)
 Buttons and links: blue fill + white text; bubbles keep only their wobble. Block at the end of the stylesheet; keep it last. Only a few elements mouse-over tested, no full visual pass.
@@ -42,13 +42,13 @@ Own "soft bubble" style, approved 2026-12-01. It does not use the nguyen0xhieu d
 - The site counts 456 members; the Members tab lists only claimed + onboarded accounts (313).
 - Tables: `members`, `answers`, `contributions`, `events` (`members.raw_json` has everything captured).
 - Incomplete: the profile popup returns only the first few items (10 members cut on past events, 4 on contributions).
-- Nothing from this database is on the site yet (the site still uses `src/data/members.json`). Publishing a member's info needs their consent.
+- The site shows name, X, Arc House link and projects from this database (Hiếu, 2026-12-04).
 - Refresh: the in-page capture script was not saved; redo it in Chrome (open each `.user-card`, record the GraphQL responses).
 
 ## Next steps
 
-1. Re-arrange the bubbles from fresh data (planned 2026-12-05). Hiếu has new raw data: a full copy of each user's profile page. Not on the laptop (Desktop, Downloads, Documents, repo checked) or GitHub on 2026-12-04: get the file path first.
-2. Ask what decides bubble order/size (contributions, events, projects, other). Parse the raw data; keep it out of git; publish a member's info only with their consent.
+1. Re-arrange the bubbles (planned 2026-12-05). Ask what decides order/size. Hiếu mentioned a full copy of each profile page; path unknown.
+2. Hiếu to decide: list the 4 Circle staff? Some project links were dead or locked on 12-04 (see the review sheet).
 3. Hiếu to check the 4 edge `+` bubbles on the live site (tuning: anchor strength 0.06 in `BubbleBoard.tsx`).
 
 ## Gotchas
