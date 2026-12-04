@@ -1,22 +1,23 @@
 import { useState } from 'react'
 import type { Project } from '@/data/types'
 import { faviconUrl, initialsOf, isMissingFavicon, tileColor } from '@/lib/favicon'
-import { LABEL_H } from './bubbleMetrics'
+import { circleSize, LABEL_H } from './bubbleMetrics'
 
 interface Props {
   project: Project
   cell: number
+  compact?: boolean
 }
 
-export default function ProjectBubble({ project, cell }: Props) {
-  const d = cell - LABEL_H
+export default function ProjectBubble({ project, cell, compact = false }: Props) {
+  const d = circleSize(cell, compact)
   const sources = [project.logo, faviconUrl(project.url)].filter((s): s is string => Boolean(s))
   const [index, setIndex] = useState(0)
   const src = sources[index]
   const isLogo = index === 0 && Boolean(project.logo)
 
   return (
-    <div className="flex flex-col items-center" style={{ width: cell }}>
+    <div className={`flex flex-col items-center ${compact ? 'justify-center' : ''}`} style={{ width: cell, height: compact ? cell : undefined }}>
       <div className="soap" style={{ width: d, height: d }}>
         <div
           className="flex h-full w-full items-center justify-center overflow-hidden rounded-full"
@@ -46,12 +47,14 @@ export default function ProjectBubble({ project, cell }: Props) {
         )}
         </div>
       </div>
-      <span
-        className="mt-1.5 block max-w-full truncate px-1 text-center font-bold leading-tight text-arc-ink"
-        style={{ fontSize: cell < 84 ? 10 : 12, height: LABEL_H - 6 }}
-      >
-        {project.name}
-      </span>
+      {compact ? null : (
+        <span
+          className="mt-1.5 block max-w-full truncate px-1 text-center font-bold leading-tight text-arc-ink"
+          style={{ fontSize: cell < 84 ? 10 : 12, height: LABEL_H - 6 }}
+        >
+          {project.name}
+        </span>
+      )}
     </div>
   )
 }

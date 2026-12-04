@@ -2,18 +2,19 @@ import { useState } from 'react'
 import { Star } from 'lucide-react'
 import type { Member } from '@/data/types'
 import { initialsOf, tileColor } from '@/lib/favicon'
-import { LABEL_H } from './bubbleMetrics'
+import { circleSize, LABEL_H } from './bubbleMetrics'
 
 interface Props {
   member: Member
   /** Outer cell diameter (bubble + label). */
   cell: number
+  compact?: boolean
 }
 
 /** Arc House Architect badge: one star per tier, along the lower arc of the circle. */
 function TierStars({ tier, d }: { tier: number; d: number }) {
   if (tier < 1) return null
-  const size = Math.max(12, Math.round(d * 0.24))
+  const size = Math.max(11, Math.round(d * 0.24))
   const step = 22
   const start = 90 - (step * (tier - 1)) / 2
   const r = d / 2
@@ -37,13 +38,13 @@ function TierStars({ tier, d }: { tier: number; d: number }) {
   )
 }
 
-export default function MemberBubble({ member, cell }: Props) {
-  const d = cell - LABEL_H
+export default function MemberBubble({ member, cell, compact = false }: Props) {
+  const d = circleSize(cell, compact)
   const [broken, setBroken] = useState(false)
   const showImage = Boolean(member.avatar) && !broken
 
   return (
-    <div className="flex flex-col items-center" style={{ width: cell }}>
+    <div className={`flex flex-col items-center ${compact ? 'justify-center' : ''}`} style={{ width: cell, height: compact ? cell : undefined }}>
       <div className="relative" style={{ width: d, height: d }}>
         <div className="soap h-full w-full">
           <div className="h-full w-full overflow-hidden rounded-full" style={{ background: tileColor(member.id) }}>
@@ -69,12 +70,14 @@ export default function MemberBubble({ member, cell }: Props) {
         </div>
         <TierStars tier={member.tier} d={d} />
       </div>
-      <span
-        className="mt-1.5 block max-w-full truncate px-1 text-center font-bold leading-tight text-arc-ink"
-        style={{ fontSize: cell < 84 ? 10 : 12, height: LABEL_H - 6 }}
-      >
-        {member.name}
-      </span>
+      {compact ? null : (
+        <span
+          className="mt-1.5 block max-w-full truncate px-1 text-center font-bold leading-tight text-arc-ink"
+          style={{ fontSize: cell < 84 ? 10 : 12, height: LABEL_H - 6 }}
+        >
+          {member.name}
+        </span>
+      )}
     </div>
   )
 }

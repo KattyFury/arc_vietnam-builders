@@ -1,6 +1,6 @@
 // Draws the board as it is arranged on screen (the whole scroll height) into a PNG and downloads it.
 import type { BoardItem } from '@/data/types'
-import { LABEL_H } from '@/components/bubbleMetrics'
+import { circleSize, LABEL_H } from '@/components/bubbleMetrics'
 import { domainOf, initialsOf, tileColor } from './favicon'
 
 const SCALE = 2
@@ -69,11 +69,12 @@ function drawBubble(
   left: number,
   top: number,
   cell: number,
+  compact: boolean,
 ) {
-  const d = cell - LABEL_H
+  const d = circleSize(cell, compact)
   const r = d / 2
   const cx = left + cell / 2
-  const cy = top + r
+  const cy = top + (compact ? cell / 2 : r)
   const name = item.project?.name ?? item.member.name
 
   const rim = ctx.createRadialGradient(cx, cy, 0, cx, cy, r)
@@ -106,12 +107,13 @@ function drawBubble(
   ctx.restore()
 
   const tier = item.project ? 0 : item.member.tier
-  const size = Math.max(12, Math.round(d * 0.24))
+  const size = Math.max(11, Math.round(d * 0.24))
   for (let i = 0; i < tier; i++) {
     const angle = ((90 - (22 * (tier - 1)) / 2 + 22 * i) * Math.PI) / 180
     star(ctx, cx + r * Math.cos(angle), cy + r * Math.sin(angle), size / 2)
   }
 
+  if (compact) return
   ctx.fillStyle = INK
   ctx.font = `700 ${cell < 84 ? 10 : 12}px Nunito, sans-serif`
   ctx.fillText(fit(ctx, name, cell - 8), cx, top + d + 6 + (LABEL_H - 6) / 2)
@@ -159,7 +161,7 @@ export async function exportBoard(items: BoardItem[], title: string, subtitle: s
   ctx.fillText(subtitle, width / 2, 60)
 
   for (const b of bubbles) {
-    if (b) drawBubble(ctx, b.item, b.picture, b.left, b.top + HEADER, b.cell)
+    if (b) drawBubble(ctx, b.item, b.picture, b.left, b.top + HEADER, b.cell, 'compact' in stage.dataset)
   }
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))

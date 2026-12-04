@@ -12,6 +12,9 @@ Arc Vietnam Builder Bubbles: React + Vite site on Cloudflare Workers. No wallet 
 Buttons and links: blue fill + white text; bubbles keep only their wobble. Block at the end of the stylesheet; keep it last. Only a few elements mouse-over tested, no full visual pass.
 New `CF_API_TOKEN` in keys.env (2026-12-04): read check passed (`wrangler deployments list`, passed as `CLOUDFLARE_API_TOKEN`); no deploy run with it yet.
 
+## Phone layout (2026-12-04, live)
+Boards under 640px: still honeycomb, no names, one `+` at the end, everyone on one screen (`components/compactLayout.ts`). Tested in Chrome emulation 390x750 and 360x640, not on a real phone.
+
 ## Export and avatars (2026-12-04, live)
 - Camera button bottom right saves the board as PNG (`src/lib/exportBoard.ts`; site icons via `/api/icon`).
 - All 78 avatars are stored in `public/avatars` (49 X pictures, 29 Arc House photos named `arc-<id>`, Hiếu 2026-12-04). They do not update by themselves. New members need an `avatar` there.

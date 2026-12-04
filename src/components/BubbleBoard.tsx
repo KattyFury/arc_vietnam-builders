@@ -11,7 +11,8 @@ import type { BoardItem } from '@/data/types'
 import MemberBubble from './MemberBubble'
 import ProjectBubble from './ProjectBubble'
 import AddBubble from './AddBubble'
-import { MAX_CELL, MIN_CELL } from './bubbleMetrics'
+import { COMPACT_W, MAX_CELL, MIN_CELL } from './bubbleMetrics'
+import { compactLayout, compactPoint } from './compactLayout'
 
 interface SimNode extends SimulationNodeDatum {
   key: string
@@ -75,7 +76,16 @@ export default function BubbleBoard({
     return () => ro.disconnect()
   }, [])
 
+  const compact = box.w > 0 && box.w < COMPACT_W
+  // Phones: a still honeycomb sized so everyone fits, with a single + bubble after the last one.
+  const grid = useMemo(
+    () => (compact ? compactLayout(total + 1, box.w, box.h) : null),
+    [compact, total, box],
+  )
+  const addKeys = compact ? CORNERS.slice(0, 1) : CORNERS
+
   const { cell, stageH } = useMemo(() => {
+    if (grid) return { cell: grid.cell, stageH: grid.height }
     const n = Math.max(total, 1) + CORNERS.length
     const { w, h } = box
     if (w === 0 || h === 0) return { cell: MIN_CELL, stageH: h }
@@ -83,13 +93,23 @@ export default function BubbleBoard({
     const c = Math.min(MAX_CELL, Math.max(MIN_CELL, ideal))
     const needed = (n * Math.PI * c * c) / 4 / SCROLL_DENSITY / w
     return { cell: Math.round(c), stageH: Math.max(h, Math.ceil(needed)) }
-  }, [box, total])
+  }, [box, total, grid])
 
   const stageW = box.w
 
   useEffect(() => {
     if (stageW === 0 || stageH === 0) return
     const r = cell / 2
+    if (grid) {
+      const keys = [...items.map((item) => item.key), CORNERS[0]]
+      keys.forEach((key, i) => {
+        const at = compactPoint(grid, i, keys.length, stageW)
+        positions.current.set(key, at)
+        const el = els.current.get(key)
+        if (el) el.style.transform = `translate3d(${at.x - r}px, ${at.y - r}px, 0)`
+      })
+      return
+    }
     const nodes: SimNode[] = items.map((item) => {
       const known = positions.current.get(item.key)
       const spread = Math.min(stageW, stageH) * 0.25
@@ -157,7 +177,7 @@ export default function BubbleBoard({
       sim.stop()
       simRef.current = null
     }
-  }, [items, cell, stageW, stageH, reduced])
+  }, [items, cell, stageW, stageH, reduced, grid])
 
   useEffect(() => {
     pausedRef.current = paused
@@ -169,7 +189,7 @@ export default function BubbleBoard({
       ref={wrapRef}
       className="scroll-hide relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
     >
-      <div data-stage className="relative w-full" style={{ height: stageH || '100%' }}>
+      <div data-stage data-compact={compact || undefined} className="relative w-full" style={{ height: stageH || '100%' }}>
         {items.map((item) => {
           const label = item.project
             ? `${item.project.name}, by ${item.member.name}`
@@ -208,15 +228,15 @@ export default function BubbleBoard({
                 style={{ width: cell, height: cell, borderRadius: '9999px' }}
               >
                 {item.kind === 'member' ? (
-                  <MemberBubble member={item.member} cell={cell} />
+                  <MemberBubble member={item.member} cell={cell} compact={compact} />
                 ) : item.project ? (
-                  <ProjectBubble project={item.project} cell={cell} />
+                  <ProjectBubble project={item.project} cell={cell} compact={compact} />
                 ) : null}
               </button>
             </div>
           )
         })}
-        {CORNERS.map((key) => (
+        {addKeys.map((key) => (
           <div
             key={key}
             ref={(el) => {
@@ -226,7 +246,7 @@ export default function BubbleBoard({
             className="bubble-cell"
             style={{ width: cell, height: cell, transform: 'translate3d(-999px,-999px,0)' }}
           >
-            <AddBubble cell={cell} onClick={onAdd} />
+            <AddBubble cell={cell} compact={compact} onClick={onAdd} />
           </div>
         ))}
       </div>
