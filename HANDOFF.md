@@ -47,7 +47,9 @@ Own "soft bubble" style, approved 2026-12-01. It does not use the nguyen0xhieu d
 
 ## Next steps
 
-Hiếu to check the 4 edge `+` bubbles on the live site (tuning: anchor strength 0.06 in `BubbleBoard.tsx`).
+1. Re-arrange the bubbles from fresh data (planned 2026-12-05). Hiếu has new raw data: a full copy of each user's profile page. Not on the laptop (Desktop, Downloads, Documents, repo checked) or GitHub on 2026-12-04: get the file path first.
+2. Ask what decides bubble order/size (contributions, events, projects, other). Parse the raw data; keep it out of git; publish a member's info only with their consent.
+3. Hiếu to check the 4 edge `+` bubbles on the live site (tuning: anchor strength 0.06 in `BubbleBoard.tsx`).
 
 ## Gotchas
 
