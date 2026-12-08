@@ -93,7 +93,21 @@ function cleanProject(value: unknown): { name: string; url: string; logo?: strin
   return logo ? { name, url, logo } : { name, url }
 }
 
-/** A visitor's new person or project. It waits in /admin until approved. */
+/** A person on the board: in members.json or an approved submission (`sub-<id>`). */
+async function knownMember(memberId: string | null, env: Env): Promise<boolean> {
+  if (!memberId) return false
+  if (roster.members.some((m) => m.id === memberId)) return true
+  return (
+    /^sub-\d+$/.test(memberId) &&
+    (await env.DB.prepare("SELECT 1 FROM submissions WHERE id = ? AND kind = 'person' AND status = 'approved'")
+      .bind(Number(memberId.slice(4)))
+      .first()) !== null
+  )
+}
+
+const X_URL = /^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}$/
+
+/** A visitor's new person, new project or profile edit. It waits in /admin until approved. */
 async function createSubmission(request: Request, env: Env): Promise<Response> {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
   let row: { kind: string; memberId: string | null; data: unknown } | null = null
@@ -103,20 +117,31 @@ async function createSubmission(request: Request, env: Env): Promise<Response> {
     const project = cleanProject((p.projects as unknown[] | undefined)?.[0])
     const x = p.x ? text(p.x, 200) : null
     const arcHouse = p.arcHouse ? website(p.arcHouse) : null
-    if (name && project && (!p.x || /^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}$/.test(x ?? '')) && (!p.arcHouse || arcHouse)) {
+    if (name && project && (!p.x || X_URL.test(x ?? '')) && (!p.arcHouse || arcHouse)) {
       row = { kind: 'person', memberId: null, data: { name, x: x ?? undefined, arcHouse: arcHouse ?? undefined, projects: [project] } }
     }
   } else if (body?.kind === 'project') {
     const memberId = text(body.memberId, 120)
     const project = cleanProject(body.project)
-    const known =
-      memberId &&
-      (roster.members.some((m) => m.id === memberId) ||
-        (/^sub-\d+$/.test(memberId) &&
-          (await env.DB.prepare("SELECT 1 FROM submissions WHERE id = ? AND kind = 'person' AND status = 'approved'")
-            .bind(Number(memberId.slice(4)))
-            .first()) !== null))
-    if (known && project) row = { kind: 'project', memberId, data: project }
+    if (project && (await knownMember(memberId, env))) row = { kind: 'project', memberId, data: project }
+  } else if (body?.kind === 'edit') {
+    const memberId = text(body.memberId, 120)
+    const p = (body.person ?? {}) as Record<string, unknown>
+    const name = text(p.name, 80)
+    const list = Array.isArray(p.projects) ? p.projects.slice(0, 11) : []
+    const projects = list.map(cleanProject)
+    const x = p.x ? text(p.x, 200) : null
+    const arcHouse = p.arcHouse ? website(p.arcHouse) : null
+    const valid =
+      name &&
+      projects.length > 0 &&
+      projects.length <= 10 &&
+      projects.every(Boolean) &&
+      (!p.x || X_URL.test(x ?? '')) &&
+      (!p.arcHouse || arcHouse)
+    if (valid && (await knownMember(memberId, env))) {
+      row = { kind: 'edit', memberId, data: { name, x: x ?? undefined, arcHouse: arcHouse ?? undefined, projects } }
+    }
   }
   if (!row) return json({ error: 'bad_request' }, 400)
 
@@ -150,13 +175,34 @@ async function additions(env: Env): Promise<Response> {
     "SELECT id, kind, member_id, data FROM submissions WHERE status = 'approved' ORDER BY id",
   ).all()
   const people: unknown[] = []
-  const projects: unknown[] = []
   for (const r of results as SubmissionRow[]) {
-    const data = JSON.parse(r.data) as Record<string, unknown>
-    if (r.kind === 'person') people.push({ ...data, id: `sub-${r.id}` })
-    else projects.push({ memberId: r.member_id, project: data })
+    if (r.kind === 'person') people.push({ ...(JSON.parse(r.data) as object), id: `sub-${r.id}` })
   }
-  return Response.json({ people, projects }, { headers: { 'cache-control': 'no-store' } })
+  // Approved projects and profile edits are rows in `changes`, applied in order after the people.
+  const changes = (
+    await env.DB.prepare('SELECT member_id AS memberId, url, action, name, new_url AS newUrl, data FROM changes ORDER BY id').all()
+  ).results.map((c) => {
+    const row = c as Record<string, unknown>
+    return { ...row, data: row.data ? JSON.parse(String(row.data)) : undefined }
+  })
+  return Response.json({ people, projects: [], changes }, { headers: { 'cache-control': 'no-store' } })
+}
+
+/** Admin edit or removal of one project on the board. */
+async function createChange(request: Request, env: Env): Promise<Response> {
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
+  const memberId = text(body?.memberId, 120)
+  const url = text(body?.url, 300)
+  const action = body?.action
+  const name = action === 'update' ? text(body?.name, 80) : null
+  const newUrl = action === 'update' ? website(body?.newUrl) : null
+  if (!memberId || !url || (action !== 'remove' && (action !== 'update' || !name || !newUrl))) {
+    return json({ error: 'bad_request' }, 400)
+  }
+  await env.DB.prepare('INSERT INTO changes (member_id, url, action, name, new_url, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(memberId, url, action, name, newUrl, Date.now())
+    .run()
+  return json({ ok: true })
 }
 
 export default {
@@ -179,6 +225,7 @@ export default {
         await env.DB.prepare('DELETE FROM reports WHERE id = ?').bind(Number(id)).run()
         return json({ ok: true })
       }
+      if (pathname === '/api/admin/changes' && request.method === 'POST') return createChange(request, env)
       if (pathname === '/api/admin/submissions' && request.method === 'GET') {
         const { results } = await env.DB.prepare(
           "SELECT id, kind, member_id, data, status, created_at FROM submissions WHERE status = 'pending' ORDER BY id DESC LIMIT 500",
@@ -187,6 +234,15 @@ export default {
       }
       const sub = /^\/api\/admin\/submissions\/(\d+)(\/approve)?$/.exec(pathname)
       if (sub?.[2] && request.method === 'POST') {
+        const row = await env.DB.prepare("SELECT kind, member_id, data FROM submissions WHERE id = ? AND status = 'pending'")
+          .bind(Number(sub[1]))
+          .first<{ kind: string; member_id: string; data: string }>()
+        if (!row) return json({ error: 'not_found' }, 404)
+        if (row.kind !== 'person') {
+          await env.DB.prepare("INSERT INTO changes (member_id, url, action, data, created_at) VALUES (?, '', ?, ?, ?)")
+            .bind(row.member_id, row.kind === 'edit' ? 'replace' : 'add', row.data, Date.now())
+            .run()
+        }
         await env.DB.prepare("UPDATE submissions SET status = 'approved' WHERE id = ?").bind(Number(sub[1])).run()
         return json({ ok: true })
       }

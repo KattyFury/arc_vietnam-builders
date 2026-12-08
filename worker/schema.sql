@@ -20,3 +20,13 @@ CREATE TABLE IF NOT EXISTS submissions (
 );
 CREATE INDEX IF NOT EXISTS submissions_ip ON submissions (ip_hash, created_at);
 CREATE INDEX IF NOT EXISTS submissions_status ON submissions (status);
+CREATE TABLE IF NOT EXISTS changes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  member_id TEXT NOT NULL,
+  url TEXT NOT NULL,
+  action TEXT NOT NULL,
+  name TEXT,
+  new_url TEXT,
+  data TEXT,
+  created_at INTEGER NOT NULL
+);

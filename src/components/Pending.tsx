@@ -4,7 +4,7 @@ import { safeHref } from '@/lib/favicon'
 
 interface Submission {
   id: number
-  kind: 'person' | 'project'
+  kind: 'person' | 'project' | 'edit'
   member_id: string | null
   data: string
   created_at: number
@@ -64,7 +64,7 @@ export default function Pending() {
           const data = JSON.parse(s.data) as Person & Project
           const owner = BASE_FILE.members?.find((m) => m.id === s.member_id)?.name ?? s.member_id
           const links =
-            s.kind === 'person'
+            s.kind !== 'project'
               ? [
                   ...data.projects.map((p) => ({ label: `${p.name} · ${p.url}`, url: p.url })),
                   data.x ? { label: 'X', url: data.x } : null,
@@ -76,7 +76,7 @@ export default function Pending() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-arc-subtle">
-                    {s.kind === 'person' ? 'Người mới' : `Dự án mới cho ${owner}`}
+                    {s.kind === 'person' ? 'Người mới' : s.kind === 'edit' ? `Sửa hồ sơ ${owner} thành:` : `Dự án mới cho ${owner}`}
                   </p>
                   <p className="display text-base font-semibold">{data.name}</p>
                   <p className="text-xs text-arc-subtle">{new Date(s.created_at).toLocaleString('vi-VN')}</p>

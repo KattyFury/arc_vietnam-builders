@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ExternalLink, Flag, X } from 'lucide-react'
+import { ExternalLink, Flag, Pencil, X } from 'lucide-react'
 import { BASE_FILE, type BoardItem, type Member } from '@/data/types'
 import { domainOf, faviconUrl, initialsOf, isMissingFavicon, safeHref, tileColor } from '@/lib/favicon'
 
@@ -11,6 +11,7 @@ interface Props {
   onHoverOut: () => void
   onClose: () => void
   onReport: (member: Member) => void
+  onEdit: (member: Member) => void
 }
 
 const CARD_W = 300
@@ -83,7 +84,7 @@ function LinkRow({ name, url }: { name: string; url: string }) {
   )
 }
 
-export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, onClose, onReport }: Props) {
+export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, onClose, onReport, onEdit }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
   const sheet = typeof window !== 'undefined' && window.innerWidth < 640
@@ -205,12 +206,19 @@ export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, o
             Hồ sơ X <ExternalLink size={12} aria-hidden="true" />
           </a>
         ) : null}
-        {/* Reports need a published member; people added in this browser only are not on the server. */}
+        <button
+          type="button"
+          onClick={() => onEdit(member)}
+          className="ml-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-arc-subtle"
+        >
+          <Pencil size={12} aria-hidden="true" /> Sửa
+        </button>
+        {/* Reports are checked against members.json, so approved visitor additions have none. */}
         {BASE_FILE.members?.some((m) => m.id === member.id) ? (
           <button
             type="button"
             onClick={() => onReport(member)}
-            className="ml-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-arc-subtle"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-arc-subtle"
           >
             <Flag size={12} aria-hidden="true" /> Báo cáo
           </button>

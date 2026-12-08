@@ -75,7 +75,10 @@ All 82 project links checked (fetch + JS bundle scan for wallet/chain code, Chro
 
 ## Gotchas
 
-- Add (2026-12-08): plain form (name, X optional, Arc House link optional, project website + name; or a project for an existing person). It POSTs `/api/submit` into D1 table `submissions` (status pending, 10 per IP per hour). /admin "Chờ duyệt" (`Pending.tsx`) approves or deletes. The site merges approved rows from `/api/additions` (approved people get id `sub-<n>`), no redeploy. Approved people are not in members.json, so they have no Report button and no stored avatar (X avatar via unavatar). Old paste parser and localStorage additions removed.
+- Add (2026-12-08): plain form (name, X optional, Arc House link optional, project website + name; or a project for an existing person). It POSTs `/api/submit` into D1 table `submissions` (status pending, 10 per IP per hour). /admin "Chờ duyệt" (`Pending.tsx`) approves or deletes. The site merges `/api/additions`: approved people (id `sub-<n>`), then D1 table `changes` in order (`add` = approved new project, `replace` = approved profile edit, `remove`/`update` = admin Sửa/Xoá on a project). No redeploy needed for any of these.
+- Profile popup has Sửa (all people) next to Báo cáo (members.json people only). Sửa opens `EditDialog.tsx` (name, X, Arc House, up to 10 projects) and sends kind `edit` to Chờ duyệt.
+- /admin reports list the person's current projects with Sửa / Xoá (two-step confirm, `ProjectRow.tsx`); the report's own button is "Bỏ qua" (dismiss only). members.json is never changed by these: D1 `changes` overrides it.
+- Hover: the card opens after the mouse rests 2 s on a bubble (`OPEN_DELAY_MS`, Hiếu 2026-12-08); click opens at once. Approved people are not in members.json, so they have no Report button and no stored avatar (X avatar via unavatar). Old paste parser and localStorage additions removed.
 - No `.env` and no environment variables. Setup: `bun install --frozen-lockfile`.
 - The icon files were made by a one-off script that is not in the repo.
 - Right after one deploy, a headless check got the page without CSS; a later check was fine (cause not confirmed).

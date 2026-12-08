@@ -5,6 +5,7 @@ import ModeSwitch from '@/components/ModeSwitch'
 import Toolbar from '@/components/Toolbar'
 import AddDialog from '@/components/AddDialog'
 import ReportDialog from '@/components/ReportDialog'
+import EditDialog from '@/components/EditDialog'
 import { Camera } from 'lucide-react'
 import { toast } from 'sonner'
 import { exportBoard } from '@/lib/exportBoard'
@@ -21,6 +22,8 @@ import {
 
 const SWITCH_DELAY_MS = 180
 const CLOSE_DELAY_MS = 260
+/** Mouse must rest on a bubble this long before its card opens (Hiếu 2026-12-08). Clicks open at once. */
+const OPEN_DELAY_MS = 2000
 
 interface Active {
   item: BoardItem
@@ -35,6 +38,7 @@ export default function App() {
   const [active, setActive] = useState<Active | null>(null)
   const [adding, setAdding] = useState(false)
   const [reporting, setReporting] = useState<Member | null>(null)
+  const [editing, setEditing] = useState<Member | null>(null)
   const [exporting, setExporting] = useState(false)
   const roster = useRoster()
   const { builders } = roster
@@ -81,6 +85,7 @@ export default function App() {
     clearTimeout(switchTimer.current)
   }, [])
   const closeReport = useCallback(() => setReporting(null), [])
+  const closeEdit = useCallback(() => setEditing(null), [])
   const close = useCallback(() => {
     cancelClose()
     setActive(null)
@@ -98,7 +103,7 @@ export default function App() {
         // pass-through does not swap the card; leaving the neighbour cancels this.
         switchTimer.current = setTimeout(show, SWITCH_DELAY_MS)
       } else if (!current) {
-        show()
+        switchTimer.current = setTimeout(show, OPEN_DELAY_MS)
       }
     },
     [cancelClose],
@@ -190,6 +195,10 @@ export default function App() {
               close()
               setReporting(member)
             }}
+            onEdit={(member) => {
+              close()
+              setEditing(member)
+            }}
           />
         ) : null}
       </main>
@@ -220,6 +229,7 @@ export default function App() {
       </footer>
 
       {reporting ? <ReportDialog member={reporting} onClose={closeReport} /> : null}
+      {editing ? <EditDialog member={editing} onClose={closeEdit} /> : null}
       {adding ? <AddDialog roster={roster} onClose={() => setAdding(false)} /> : null}
     </div>
   )

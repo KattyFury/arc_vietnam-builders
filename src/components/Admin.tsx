@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { BASE_FILE } from '@/data/types'
+import { useRoster } from '@/data/useRoster'
 import { safeHref } from '@/lib/favicon'
 import { REPORT_REASONS, type ReportReason } from '@/lib/reportReasons'
 import Pending from './Pending'
+import ProjectRow from './ProjectRow'
 
 interface Report {
   id: number
@@ -21,6 +22,7 @@ const button = 'min-h-[40px] rounded-xl border-2 border-[#c4dcff] bg-white px-4 
 export default function Admin() {
   const [reports, setReports] = useState<Report[] | null>(null)
   const [error, setError] = useState('')
+  const roster = useRoster()
 
   const load = useCallback(async () => {
     setError('')
@@ -65,7 +67,8 @@ export default function Admin() {
         {reports?.length === 0 ? <p className="text-sm text-arc-subtle">Chưa có báo cáo nào.</p> : null}
         <ul className="grid gap-2.5">
           {reports?.map((r) => {
-            const member = BASE_FILE.members?.find((m) => m.id === r.member_id)
+            const member = roster.everyone.find((m) => m.id === r.member_id)
+            const onBoard = (u: string) => member?.projects.some((p) => p.url.replace(/\/$/, '') === u.replace(/\/$/, ''))
             return (
               <li key={r.id} className="soft rounded-2xl border-2 border-white bg-white/90 p-4">
                 <div className="flex items-start justify-between gap-3">
@@ -74,17 +77,22 @@ export default function Admin() {
                     <p className="text-xs text-arc-subtle">{new Date(r.created_at).toLocaleString('vi-VN')}</p>
                   </div>
                   <button type="button" className={button} onClick={() => void remove(r.id)}>
-                    Xoá
+                    Bỏ qua
                   </button>
                 </div>
                 <p className="mt-2 text-sm">{REPORT_REASONS[r.reason] ?? r.reason}</p>
                 {r.note ? <p className="mt-1 whitespace-pre-wrap break-words text-sm text-arc-ink/80">{r.note}</p> : null}
+                <div className="mt-3 grid gap-1.5">
+                  {member?.projects.map((p) => <ProjectRow key={p.url} project={p} onDone={roster.reload} />)}
+                  {member && member.projects.length === 0 ? (
+                    <p className="text-xs text-arc-subtle">Không còn dự án nào trên bảng.</p>
+                  ) : null}
+                </div>
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 break-all text-xs font-medium text-arc-accent">
                   {[
-                    r.website ? { label: r.website, url: r.website } : null,
+                    r.website && !onBoard(r.website) ? { label: `Website được báo: ${r.website}`, url: r.website } : null,
                     member?.arcHouse ? { label: 'Arc House', url: member.arcHouse } : null,
                     member?.x ? { label: 'X', url: member.x } : null,
-                    ...(member?.projects ?? []).map((p) => ({ label: p.name ?? '', url: p.url ?? '' })),
                   ].map((link) =>
                     link && safeHref(link.url) ? (
                       <a key={link.url} href={safeHref(link.url)} target="_blank" rel="noopener noreferrer">
