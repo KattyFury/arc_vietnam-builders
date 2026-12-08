@@ -42,6 +42,8 @@ async function createReport(request: Request, env: Env): Promise<Response> {
 
   const site = reason === 'more_projects' ? website(body?.website) : null
   if (reason === 'more_projects' && !site) return json({ error: 'bad_website' }, 400)
+  const note = reason === 'wrong_info' && typeof body?.note === 'string' ? body.note.trim().slice(0, 500) : null
+  if (reason === 'wrong_info' && !note) return json({ error: 'bad_note' }, 400)
 
   const ip = await sha256(`${env.ADMIN_KEY}:${request.headers.get('cf-connecting-ip') ?? ''}`)
   const now = Date.now()
@@ -51,9 +53,9 @@ async function createReport(request: Request, env: Env): Promise<Response> {
   if ((recent?.n ?? 0) >= MAX_PER_HOUR) return json({ error: 'too_many' }, 429)
 
   await env.DB.prepare(
-    'INSERT INTO reports (member_id, member_name, reason, website, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO reports (member_id, member_name, reason, website, note, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
   )
-    .bind(member.id, member.name, reason, site, ip, now)
+    .bind(member.id, member.name, reason, site, note, ip, now)
     .run()
   return json({ ok: true })
 }
@@ -78,12 +80,9 @@ export default {
     if (pathname === '/api/report' && request.method === 'POST') return createReport(request, env)
 
     if (pathname.startsWith('/api/admin/')) {
-      if (!env.ADMIN_KEY || request.headers.get('authorization') !== `Bearer ${env.ADMIN_KEY}`) {
-        return json({ error: 'unauthorized' }, 401)
-      }
       if (pathname === '/api/admin/reports' && request.method === 'GET') {
         const { results } = await env.DB.prepare(
-          'SELECT id, member_id, member_name, reason, website, created_at FROM reports ORDER BY id DESC LIMIT 500',
+          'SELECT id, member_id, member_name, reason, website, note, created_at FROM reports ORDER BY id DESC LIMIT 500',
         ).all()
         return json({ reports: results })
       }

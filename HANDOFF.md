@@ -2,7 +2,8 @@
 
 Arc Vietnam Builder Bubbles: React + Vite site on Cloudflare Workers. No wallet UI, no contract; one small report API.
 
-- State (2026-12-05): everything below is live, committed and pushed.
+- State (2026-12-08): everything below is live, committed and pushed.
+- Language: all UI is Vietnamese (`lang="vi"`, title "Bong bóng Builder Arc Việt Nam", `community` in members.json = "Arc Việt Nam"). Keep new text Vietnamese (Hiếu 2026-12-08).
 - Live: https://avnb.0xhieu.xyz (custom domain; old https://arc-vietnam-builders.kattyfury1403.workers.dev still works)
 - Repo: https://github.com/KattyFury/arc_vietnam-builders (branch `main`)
 - Deploy (manual, a push does not deploy): `bunx vite build && npx wrangler deploy` (Cloudflare Workers static assets, `wrangler.jsonc`)
@@ -24,7 +25,8 @@ Buttons and links: blue fill + white text; bubbles keep only their wobble. Block
 Stars under a bubble = Architect badge tier from the 12-02 data (`tier` in `members.json`, max 3; 10 none, 41 one, 27 two). Replaced the project dots. Does not update by itself.
 
 ## Reports (2026-12-04, live)
-- Person popup -> Report (4 reasons; "more projects" asks a website). Admin: https://avnb.0xhieu.xyz/admin, password = `AVNB_ADMIN_KEY` in keys.env (Worker secret `ADMIN_KEY`).
+- Person popup -> Báo cáo. 4 reasons (`src/lib/reportReasons.ts`): not_owner, not_web3, more_projects (asks a website), wrong_info "Website nhầm thông tin" (asks a note, max 500 chars, D1 column `note` added 2026-12-08). The "not Vietnamese / farming points" reason was removed 2026-12-08.
+- Admin: https://avnb.0xhieu.xyz/admin has NO password (Hiếu 2026-12-08): anyone with the link can read and delete reports. Worker secret `ADMIN_KEY` (`AVNB_ADMIN_KEY` in keys.env) is now only the salt for IP hashes.
 - Code: `worker/index.ts`, `worker/schema.sql`, `ReportDialog.tsx`, `Admin.tsx`. D1 `avnb-reports`; 10 reports per IP per hour. Reports only list; acting on one = edit `members.json` and deploy.
 
 ## Design
@@ -67,6 +69,7 @@ Own "soft bubble" style, approved 2026-12-01. It does not use the nguyen0xhieu d
 
 ## Gotchas
 
+- Add person (2026-12-08) is a plain form: name, X (optional), Arc House link (optional), project website + name. The old paste-the-profile parser (`src/lib/profile.ts`) was deleted. Duplicate X or Arc House link is refused.
 - The in-app Add button saves to the visitor's browser only. To publish: use "Copy members.json", paste over `src/data/members.json`, commit, deploy.
 - No `.env` and no environment variables. Setup: `bun install --frozen-lockfile`.
 - The icon files were made by a one-off script that is not in the repo.

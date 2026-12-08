@@ -6,15 +6,15 @@ interface Props {
 }
 
 const MODES: { id: ViewMode; label: string }[] = [
-  { id: 'people', label: 'People' },
-  { id: 'projects', label: 'Projects' },
+  { id: 'people', label: 'Người' },
+  { id: 'projects', label: 'Dự án' },
 ]
 
 export default function ModeSwitch({ mode, onMode }: Props) {
   return (
     <div
       role="tablist"
-      aria-label="Board view"
+      aria-label="Kiểu xem"
       className="soft inline-flex h-11 rounded-full border-2 border-white bg-white/80 p-1"
     >
       {MODES.map((m) => (

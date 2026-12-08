@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { BASE_FILE } from '@/data/types'
 import { safeHref } from '@/lib/favicon'
 import { REPORT_REASONS, type ReportReason } from '@/lib/reportReasons'
-
-const STORAGE_KEY = 'avnb.admin.key'
 
 interface Report {
   id: number
@@ -11,46 +9,32 @@ interface Report {
   member_name: string
   reason: ReportReason
   website: string | null
+  note: string | null
   created_at: number
 }
+
+const call = (path: string, method = 'GET') => fetch(`/api/admin/${path}`, { method })
 
 const button = 'min-h-[40px] rounded-xl border-2 border-[#c4dcff] bg-white px-4 text-sm font-medium'
 
 export default function Admin() {
-  const [key, setKey] = useState(() => localStorage.getItem(STORAGE_KEY) ?? '')
-  const [draft, setDraft] = useState('')
   const [reports, setReports] = useState<Report[] | null>(null)
   const [error, setError] = useState('')
 
-  const call = useCallback(
-    (path: string, method = 'GET') =>
-      fetch(`/api/admin/${path}`, { method, headers: { authorization: `Bearer ${key}` } }),
-    [key],
-  )
 
   const load = useCallback(async () => {
     setError('')
     const res = await call('reports').catch(() => null)
     if (res?.ok) {
-      localStorage.setItem(STORAGE_KEY, key)
       setReports(((await res.json()) as { reports: Report[] }).reports)
-    } else if (res?.status === 401) {
-      localStorage.removeItem(STORAGE_KEY)
-      setKey('')
-      setError('Sai mật khẩu.')
     } else {
-      setError('Không tải được report.')
+      setError('Không tải được báo cáo.')
     }
-  }, [call, key])
+  }, [])
 
   useEffect(() => {
-    if (key) void load()
-  }, [key, load])
-
-  const login = (e: FormEvent) => {
-    e.preventDefault()
-    setKey(draft.trim())
-  }
+    void load()
+  }, [load])
 
   const remove = async (id: number) => {
     const res = await call(`reports/${id}`, 'DELETE').catch(() => null)
@@ -63,7 +47,7 @@ export default function Admin() {
       <div className="mx-auto max-w-2xl">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h1 className="display text-2xl font-extrabold">
-            Reports {reports ? <span className="text-arc-accent">{reports.length}</span> : null}
+            Báo cáo {reports ? <span className="text-arc-accent">{reports.length}</span> : null}
           </h1>
           {reports ? (
             <button type="button" className={button} onClick={() => void load()}>
@@ -77,23 +61,7 @@ export default function Admin() {
           </p>
         ) : null}
 
-        {!key ? (
-          <form onSubmit={login} className="flex gap-2">
-            <input
-              type="password"
-              aria-label="Mật khẩu admin"
-              placeholder="Mật khẩu admin"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              className="h-11 min-w-0 flex-1 rounded-xl border-2 border-[#c4dcff] bg-white px-3 text-sm"
-            />
-            <button type="submit" className={button}>
-              Vào
-            </button>
-          </form>
-        ) : null}
-
-        {reports?.length === 0 ? <p className="text-sm text-arc-subtle">Chưa có report nào.</p> : null}
+        {reports?.length === 0 ? <p className="text-sm text-arc-subtle">Chưa có báo cáo nào.</p> : null}
         <ul className="grid gap-2.5">
           {reports?.map((r) => {
             const member = BASE_FILE.members?.find((m) => m.id === r.member_id)
@@ -109,6 +77,7 @@ export default function Admin() {
                   </button>
                 </div>
                 <p className="mt-2 text-sm">{REPORT_REASONS[r.reason] ?? r.reason}</p>
+                {r.note ? <p className="mt-1 whitespace-pre-wrap break-words text-sm text-arc-ink/80">{r.note}</p> : null}
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 break-all text-xs font-medium text-arc-accent">
                   {[
                     r.website ? { label: r.website, url: r.website } : null,

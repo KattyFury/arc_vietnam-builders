@@ -61,11 +61,11 @@ export default function App() {
     try {
       await exportBoard(
         visible,
-        `${COMMUNITY} Builder Bubbles`,
-        `${builders.length} builders · ${projectCount} projects · avnb.0xhieu.xyz`,
+        `Bong bóng Builder ${COMMUNITY}`,
+        `${builders.length} builder · ${projectCount} dự án · avnb.0xhieu.xyz`,
       )
     } catch {
-      toast.error('Could not export the picture.')
+      toast.error('Không xuất được ảnh.')
     } finally {
       setExporting(false)
     }
@@ -141,10 +141,10 @@ export default function App() {
         leading={
           <div className="flex min-w-0 flex-col">
             <h1 className="display text-xl font-extrabold leading-tight lg:text-2xl">
-              {COMMUNITY} Builder <span className="text-arc-accent">Bubbles</span>
+              Bong bóng Builder <span className="text-arc-accent">{COMMUNITY}</span>
             </h1>
             <p className="text-xs font-semibold leading-tight text-arc-subtle tabular-nums">
-              {builders.length} builders · {projectCount} projects
+              {builders.length} builder · {projectCount} dự án
             </p>
           </div>
         }
@@ -173,8 +173,8 @@ export default function App() {
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center">
             <p className="text-sm text-arc-subtle text-pretty">
               {all.length === 0
-                ? 'No builders yet. Use Add to create the first one.'
-                : 'No bubbles match these filters.'}
+                ? 'Chưa có builder nào. Bấm + để thêm người đầu tiên.'
+                : 'Không có bong bóng nào khớp bộ lọc.'}
             </p>
           </div>
         ) : null}
@@ -204,14 +204,14 @@ export default function App() {
         />
         <div className="flex min-w-0 items-center gap-3">
           <p className="hidden min-w-0 truncate text-[11px] text-arc-subtle sm:block">
-            {IS_SAMPLE ? 'Showing sample data. ' : ''}Tap a + bubble to add a person or a project.
+            {IS_SAMPLE ? 'Đang hiện dữ liệu mẫu. ' : ''}Bấm bong bóng + để thêm người hoặc dự án.
           </p>
           <button
             type="button"
             onClick={() => void exportPicture()}
             disabled={exporting || visible.length === 0}
-            aria-label="Export picture"
-            title="Export picture"
+            aria-label="Xuất ảnh"
+            title="Xuất ảnh"
             className="soft flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-white bg-white/80 text-arc-ink disabled:opacity-50"
           >
             <Camera size={18} aria-hidden="true" />

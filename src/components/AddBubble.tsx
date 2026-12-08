@@ -15,7 +15,7 @@ export default function AddBubble({ cell, compact = false, onClick }: Props) {
     <button
       type="button"
       onClick={onClick}
-      aria-label="Add a builder or project"
+      aria-label="Thêm builder hoặc dự án"
       className="bubble-in group block cursor-pointer rounded-full bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-[#1e6df7]"
       style={{ width: cell, height: cell }}
     >
@@ -33,7 +33,7 @@ export default function AddBubble({ cell, compact = false, onClick }: Props) {
             className="mt-1.5 block text-center font-bold leading-tight text-arc-ink"
             style={{ fontSize: cell < 84 ? 10 : cell < 140 ? 12 : 15, height: LABEL_H - 6 }}
           >
-            Add
+            Thêm
           </span>
         )}
       </div>

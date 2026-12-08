@@ -2,8 +2,8 @@
 export const REPORT_REASONS = {
   not_owner: 'Dự án không phải của người này',
   not_web3: 'Dự án không phải web3',
-  not_vietnamese: 'Người này không phải Việt Nam và đến với chapter Việt Nam để farm điểm',
-  more_projects: 'Người này còn project nữa',
+  more_projects: 'Người này còn dự án khác',
+  wrong_info: 'Website nhầm thông tin',
 } as const
 
 export type ReportReason = keyof typeof REPORT_REASONS

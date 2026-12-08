@@ -123,7 +123,7 @@ export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, o
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label="Đóng"
           className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full text-arc-subtle hover:bg-[#dcebff] hover:text-arc-ink"
         >
           <X size={16} />
@@ -136,11 +136,11 @@ export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, o
             <ProjectIcon url={project.url} logo={project.logo} name={project.name} />
             <div className="min-w-0">
               <p className="display truncate text-base font-semibold text-balance">{project.name}</p>
-              <p className="truncate text-xs text-arc-subtle">Project by {member.name}</p>
+              <p className="truncate text-xs text-arc-subtle">Dự án của {member.name}</p>
             </div>
           </div>
           <div className="mt-3 grid gap-1.5">
-            <LinkRow name="Visit website" url={project.url} />
+            <LinkRow name="Mở website" url={project.url} />
           </div>
           <div className="mt-3 flex items-start gap-2.5 border-t border-[#d5e6ff] pt-3">
             <SmallAvatar member={member} />
@@ -158,8 +158,8 @@ export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, o
               <p className="display truncate text-base font-semibold">{member.name}</p>
               <p className="text-xs text-arc-subtle">
                 {member.projects.length === 0
-                  ? 'No project yet'
-                  : `${member.projects.length} ${member.projects.length === 1 ? 'project' : 'projects'}`}
+                  ? 'Chưa có dự án'
+                  : `${member.projects.length} dự án`}
               </p>
             </div>
           </div>
@@ -192,7 +192,7 @@ export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, o
             rel="noopener noreferrer"
             className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-arc-accent hover:text-[#1553c4]"
           >
-            Arc House profile <ExternalLink size={12} aria-hidden="true" />
+            Hồ sơ Arc House <ExternalLink size={12} aria-hidden="true" />
           </a>
         ) : null}
         {member.x && safeHref(member.x) ? (
@@ -202,7 +202,7 @@ export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, o
             rel="noopener noreferrer"
             className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-arc-accent hover:text-[#1553c4]"
           >
-            X profile <ExternalLink size={12} aria-hidden="true" />
+            Hồ sơ X <ExternalLink size={12} aria-hidden="true" />
           </a>
         ) : null}
         {/* Reports need a published member; people added in this browser only are not on the server. */}
@@ -212,7 +212,7 @@ export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, o
             onClick={() => onReport(member)}
             className="ml-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-arc-subtle"
           >
-            <Flag size={12} aria-hidden="true" /> Report
+            <Flag size={12} aria-hidden="true" /> Báo cáo
           </button>
         ) : null}
       </div>

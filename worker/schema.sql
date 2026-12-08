@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS reports (
   member_name TEXT NOT NULL,
   reason TEXT NOT NULL,
   website TEXT,
+  note TEXT,
   ip_hash TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );

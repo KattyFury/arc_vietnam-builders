@@ -23,19 +23,19 @@ export default function Toolbar({ query, onQuery, tags, activeTag, onTag, leadin
         <div className="min-w-0">{leading}</div>
 
         <label className="relative block w-full sm:w-72 xl:w-80">
-          <span className="sr-only">Search members, projects or tags</span>
+          <span className="sr-only">Tìm thành viên, dự án hoặc tag</span>
           <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-arc-subtle" />
           <input
             value={query}
             onChange={(e) => onQuery(e.target.value)}
-            placeholder="Search builders or projects"
+            placeholder="Tìm builder hoặc dự án"
             className="soft h-11 w-full rounded-full border-2 border-white bg-white/80 pl-10 pr-10 text-sm text-arc-ink placeholder:text-arc-subtle focus:border-[#1e6df7] focus:outline-none"
           />
           {query ? (
             <button
               type="button"
               onClick={() => onQuery('')}
-              aria-label="Clear search"
+              aria-label="Xoá tìm kiếm"
               className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-arc-subtle hover:text-arc-ink"
             >
               <X size={14} />
@@ -45,9 +45,9 @@ export default function Toolbar({ query, onQuery, tags, activeTag, onTag, leadin
       </div>
 
       {tags.length > 0 ? (
-        <div className="scroll-hide -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-8 sm:px-8" aria-label="Filter by tag">
+        <div className="scroll-hide -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-8 sm:px-8" aria-label="Lọc theo tag">
           <button type="button" aria-pressed={activeTag === null} onClick={() => onTag(null)} className={chip(activeTag === null)}>
-            All
+            Tất cả
           </button>
           {tags.map((t) => (
             <button
