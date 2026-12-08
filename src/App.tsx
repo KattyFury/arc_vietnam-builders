@@ -21,8 +21,8 @@ import {
 } from '@/data/types'
 
 const CLOSE_DELAY_MS = 260
-/** Mouse must rest on a bubble this long before its card opens, the same for every bubble (Hiếu 2026-12-08: 1 s). Clicks open at once. */
-const OPEN_DELAY_MS = 1000
+/** Mouse must rest on a bubble this long before its card opens, the same for every bubble (Hiếu 2026-12-08: 0.7 s). Clicks open at once. */
+const OPEN_DELAY_MS = 700
 
 interface Active {
   item: BoardItem
