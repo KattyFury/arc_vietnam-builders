@@ -9,3 +9,14 @@ CREATE TABLE IF NOT EXISTS reports (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS reports_ip ON reports (ip_hash, created_at);
+CREATE TABLE IF NOT EXISTS submissions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL,
+  member_id TEXT,
+  data TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  ip_hash TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS submissions_ip ON submissions (ip_hash, created_at);
+CREATE INDEX IF NOT EXISTS submissions_status ON submissions (status);

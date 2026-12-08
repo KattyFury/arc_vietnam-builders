@@ -61,9 +61,14 @@ async function createReport(request: Request, env: Env): Promise<Response> {
 }
 
 /** Site icons for the picture export, only for sites listed on the board. */
-async function icon(domain: string): Promise<Response> {
+async function icon(domain: string, env: Env): Promise<Response> {
   const host = (url: string) => new URL(url).hostname.replace(/^www\./, '')
-  const listed = roster.members.some((m) => m.projects.some((p) => host(p.url) === domain))
+  const listed =
+    roster.members.some((m) => m.projects.some((p) => host(p.url) === domain)) ||
+    (domain.includes('.') &&
+      (await env.DB.prepare("SELECT 1 FROM submissions WHERE status = 'approved' AND data LIKE ? LIMIT 1")
+        .bind(`%${domain}%`)
+        .first()) !== null)
   if (!listed) return json({ error: 'not_found' }, 404)
   const res = await fetch(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`)
   // A site without an icon gets a 404 whose body is a placeholder globe: drop it.
@@ -73,11 +78,94 @@ async function icon(domain: string): Promise<Response> {
   })
 }
 
+const text = (value: unknown, max: number): string | null => {
+  if (typeof value !== 'string') return null
+  const v = value.trim()
+  return v && v.length <= max ? v : null
+}
+
+function cleanProject(value: unknown): { name: string; url: string; logo?: string } | null {
+  const p = (value ?? {}) as Record<string, unknown>
+  const url = website(p.url)
+  const name = text(p.name, 80)
+  if (!url || !name) return null
+  const logo = p.logo ? website(p.logo) : null
+  return logo ? { name, url, logo } : { name, url }
+}
+
+/** A visitor's new person or project. It waits in /admin until approved. */
+async function createSubmission(request: Request, env: Env): Promise<Response> {
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
+  let row: { kind: string; memberId: string | null; data: unknown } | null = null
+  if (body?.kind === 'person') {
+    const p = (body.person ?? {}) as Record<string, unknown>
+    const name = text(p.name, 80)
+    const project = cleanProject((p.projects as unknown[] | undefined)?.[0])
+    const x = p.x ? text(p.x, 200) : null
+    const arcHouse = p.arcHouse ? website(p.arcHouse) : null
+    if (name && project && (!p.x || /^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}$/.test(x ?? '')) && (!p.arcHouse || arcHouse)) {
+      row = { kind: 'person', memberId: null, data: { name, x: x ?? undefined, arcHouse: arcHouse ?? undefined, projects: [project] } }
+    }
+  } else if (body?.kind === 'project') {
+    const memberId = text(body.memberId, 120)
+    const project = cleanProject(body.project)
+    const known =
+      memberId &&
+      (roster.members.some((m) => m.id === memberId) ||
+        (/^sub-\d+$/.test(memberId) &&
+          (await env.DB.prepare("SELECT 1 FROM submissions WHERE id = ? AND kind = 'person' AND status = 'approved'")
+            .bind(Number(memberId.slice(4)))
+            .first()) !== null))
+    if (known && project) row = { kind: 'project', memberId, data: project }
+  }
+  if (!row) return json({ error: 'bad_request' }, 400)
+
+  const ip = await sha256(`${env.ADMIN_KEY}:${request.headers.get('cf-connecting-ip') ?? ''}`)
+  const now = Date.now()
+  const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM submissions WHERE ip_hash = ? AND created_at > ?')
+    .bind(ip, now - 3_600_000)
+    .first<{ n: number }>()
+  if ((recent?.n ?? 0) >= MAX_PER_HOUR) return json({ error: 'too_many' }, 429)
+
+  await env.DB.prepare(
+    "INSERT INTO submissions (kind, member_id, data, status, ip_hash, created_at) VALUES (?, ?, ?, 'pending', ?, ?)",
+  )
+    .bind(row.kind, row.memberId, JSON.stringify(row.data), ip, now)
+    .run()
+  return json({ ok: true })
+}
+
+interface SubmissionRow {
+  id: number
+  kind: string
+  member_id: string | null
+  data: string
+  status: string
+  created_at: number
+}
+
+/** Approved additions, merged into the board by every visitor. */
+async function additions(env: Env): Promise<Response> {
+  const { results } = await env.DB.prepare(
+    "SELECT id, kind, member_id, data FROM submissions WHERE status = 'approved' ORDER BY id",
+  ).all()
+  const people: unknown[] = []
+  const projects: unknown[] = []
+  for (const r of results as SubmissionRow[]) {
+    const data = JSON.parse(r.data) as Record<string, unknown>
+    if (r.kind === 'person') people.push({ ...data, id: `sub-${r.id}` })
+    else projects.push({ memberId: r.member_id, project: data })
+  }
+  return Response.json({ people, projects }, { headers: { 'cache-control': 'no-store' } })
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname, searchParams } = new URL(request.url)
-    if (pathname === '/api/icon' && request.method === 'GET') return icon(searchParams.get('domain') ?? '')
+    if (pathname === '/api/icon' && request.method === 'GET') return icon(searchParams.get('domain') ?? '', env)
     if (pathname === '/api/report' && request.method === 'POST') return createReport(request, env)
+    if (pathname === '/api/submit' && request.method === 'POST') return createSubmission(request, env)
+    if (pathname === '/api/additions' && request.method === 'GET') return additions(env)
 
     if (pathname.startsWith('/api/admin/')) {
       if (pathname === '/api/admin/reports' && request.method === 'GET') {
@@ -89,6 +177,21 @@ export default {
       const id = /^\/api\/admin\/reports\/(\d+)$/.exec(pathname)?.[1]
       if (id && request.method === 'DELETE') {
         await env.DB.prepare('DELETE FROM reports WHERE id = ?').bind(Number(id)).run()
+        return json({ ok: true })
+      }
+      if (pathname === '/api/admin/submissions' && request.method === 'GET') {
+        const { results } = await env.DB.prepare(
+          "SELECT id, kind, member_id, data, status, created_at FROM submissions WHERE status = 'pending' ORDER BY id DESC LIMIT 500",
+        ).all()
+        return json({ submissions: results })
+      }
+      const sub = /^\/api\/admin\/submissions\/(\d+)(\/approve)?$/.exec(pathname)
+      if (sub?.[2] && request.method === 'POST') {
+        await env.DB.prepare("UPDATE submissions SET status = 'approved' WHERE id = ?").bind(Number(sub[1])).run()
+        return json({ ok: true })
+      }
+      if (sub && !sub[2] && request.method === 'DELETE') {
+        await env.DB.prepare('DELETE FROM submissions WHERE id = ?').bind(Number(sub[1])).run()
         return json({ ok: true })
       }
     }

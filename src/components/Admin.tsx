@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { BASE_FILE } from '@/data/types'
 import { safeHref } from '@/lib/favicon'
 import { REPORT_REASONS, type ReportReason } from '@/lib/reportReasons'
+import Pending from './Pending'
 
 interface Report {
   id: number
@@ -20,7 +21,6 @@ const button = 'min-h-[40px] rounded-xl border-2 border-[#c4dcff] bg-white px-4 
 export default function Admin() {
   const [reports, setReports] = useState<Report[] | null>(null)
   const [error, setError] = useState('')
-
 
   const load = useCallback(async () => {
     setError('')
@@ -45,6 +45,7 @@ export default function Admin() {
   return (
     <main className="h-dvh overflow-y-auto px-4 py-6">
       <div className="mx-auto max-w-2xl">
+        <Pending />
         <div className="mb-4 flex items-center justify-between gap-3">
           <h1 className="display text-2xl font-extrabold">
             Báo cáo {reports ? <span className="text-arc-accent">{reports.length}</span> : null}

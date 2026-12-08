@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Check, Copy, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { toast } from 'sonner'
 import type { Member } from '@/data/types'
-import type { Roster } from '@/data/useRoster'
+import type { Roster, SubmitResult } from '@/data/useRoster'
 import { domainOf, projectNameFromUrl, safeHref, xUrlFromInput } from '@/lib/favicon'
 
 interface Props {
@@ -43,6 +43,15 @@ function Field({
 
 type Errors = Record<string, string>
 
+const SENT = 'Đã gửi. Admin duyệt xong sẽ hiện trên bảng.'
+
+/** True when sent; shows the error otherwise. */
+function sent(result: SubmitResult): boolean {
+  if (result === 'ok') toast.success(SENT)
+  else toast.error(result === 'too_many' ? 'Bạn đã gửi nhiều lần. Thử lại sau 1 giờ.' : 'Không gửi được. Thử lại sau.')
+  return result === 'ok'
+}
+
 function validateProject(name: string, url: string, errors: Errors, prefix: string): void {
   if (!url.trim()) errors[`${prefix}Url`] = 'Nhập website dự án.'
   else if (!safeHref(url) || !domainOf(url).includes('.')) errors[`${prefix}Url`] = 'Nhập địa chỉ website hợp lệ.'
@@ -60,8 +69,9 @@ function PersonForm({ roster, onDone }: { roster: Roster; onDone: () => void }) 
   const [pUrl, setPUrl] = useState('')
   const [pName, setPName] = useState('')
   const [errors, setErrors] = useState<Errors>({})
+  const [sending, setSending] = useState(false)
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     const next: Errors = {}
     if (!name.trim()) next.name = 'Nhập tên.'
@@ -79,18 +89,19 @@ function PersonForm({ roster, onDone }: { roster: Roster; onDone: () => void }) 
     setErrors(next)
     if (Object.keys(next).length > 0) return
 
-    roster.addPerson({
+    setSending(true)
+    const result = await roster.submitPerson({
       name: name.trim(),
       x: xUrl ?? undefined,
       arcHouse: arcLink,
       projects: [{ name: pName.trim() || projectNameFromUrl(pUrl), url: pUrl.trim() }],
     })
-    toast.success(`Đã thêm ${name.trim()}`)
-    onDone()
+    setSending(false)
+    if (sent(result)) onDone()
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-3.5" noValidate>
+    <form onSubmit={(e) => void submit(e)} className="grid gap-3.5" noValidate>
       <Field label="Tên" error={errors.name}>
         <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
       </Field>
@@ -118,9 +129,10 @@ function PersonForm({ roster, onDone }: { roster: Roster; onDone: () => void }) 
       </Field>
       <button
         type="submit"
+        disabled={sending}
         className="mt-1 h-12 rounded-full puff border-2 border-arc-accent bg-arc-surface text-sm font-extrabold text-arc-ink transition-colors hover:bg-[#c9defc]"
       >
-        Thêm người
+        {sending ? 'Đang gửi…' : 'Gửi admin duyệt'}
       </button>
     </form>
   )
@@ -136,8 +148,9 @@ function ProjectForm({ roster, onDone }: { roster: Roster; onDone: () => void })
   const [pUrl, setPUrl] = useState('')
   const [logo, setLogo] = useState('')
   const [errors, setErrors] = useState<Errors>({})
+  const [sending, setSending] = useState(false)
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     const next: Errors = {}
     const member = roster.everyone.find((m) => m.id === memberId)
@@ -152,17 +165,18 @@ function ProjectForm({ roster, onDone }: { roster: Roster; onDone: () => void })
     setErrors(next)
     if (!member || Object.keys(next).length > 0) return
 
-    roster.addProject(member.id, {
+    setSending(true)
+    const result = await roster.submitProject(member.id, {
       name: pName.trim() || projectNameFromUrl(pUrl),
       url: pUrl.trim(),
       logo: logo.trim() ? safeHref(logo) : undefined,
     })
-    toast.success(`Đã thêm dự án cho ${member.name}`)
-    onDone()
+    setSending(false)
+    if (sent(result)) onDone()
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-3.5" noValidate>
+    <form onSubmit={(e) => void submit(e)} className="grid gap-3.5" noValidate>
       <Field label="Người" error={errors.member}>
         <select
           className={`${inputClass} appearance-none`}
@@ -197,9 +211,10 @@ function ProjectForm({ roster, onDone }: { roster: Roster; onDone: () => void })
       </Field>
       <button
         type="submit"
+        disabled={sending}
         className="mt-1 h-12 rounded-full puff border-2 border-arc-accent bg-arc-surface text-sm font-extrabold text-arc-ink transition-colors hover:bg-[#c9defc]"
       >
-        Thêm dự án
+        {sending ? 'Đang gửi…' : 'Gửi admin duyệt'}
       </button>
     </form>
   )
@@ -207,7 +222,6 @@ function ProjectForm({ roster, onDone }: { roster: Roster; onDone: () => void })
 
 export default function AddDialog({ roster, onClose }: Props) {
   const [tab, setTab] = useState<Tab>('person')
-  const [copied, setCopied] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -222,17 +236,6 @@ export default function AddDialog({ roster, onClose }: Props) {
       document.body.style.overflow = prev
     }
   }, [onClose])
-
-  const copyJson = async () => {
-    try {
-      await navigator.clipboard.writeText(roster.exportJson())
-      setCopied(true)
-      toast.success('Đã copy members.json')
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      toast.error('Không copy được. Cho phép truy cập clipboard rồi thử lại.')
-    }
-  }
 
   return (
     <div
@@ -287,37 +290,6 @@ export default function AddDialog({ roster, onClose }: Props) {
         ) : (
           <ProjectForm roster={roster} onDone={onClose} />
         )}
-
-        <div className="mt-5 border-t border-[#d5e6ff] pt-4">
-          <p className="text-pretty text-xs leading-relaxed text-arc-subtle">
-            Phần thêm chỉ lưu trên trình duyệt này. Để mọi người cùng thấy, copy file mới và dán đè lên{' '}
-            <span className="text-arc-ink/80">src/data/members.json</span>.
-            {roster.localCount > 0 ? ` Bạn có ${roster.localCount} mục đã thêm trên máy này.` : ''}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => void copyJson()}
-              disabled={roster.localCount === 0}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 border-[#c4dcff] bg-white px-4 text-sm font-medium text-arc-ink hover:bg-[#dcebff] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {copied ? <Check size={15} /> : <Copy size={15} />}
-              Copy members.json
-            </button>
-            {roster.localCount > 0 ? (
-              <button
-                type="button"
-                onClick={() => {
-                  roster.clearLocal()
-                  toast.success('Đã xoá các mục thêm trên máy')
-                }}
-                className="min-h-[44px] rounded-full px-4 text-sm font-medium text-arc-subtle hover:text-arc-ink"
-              >
-                Xoá các mục thêm trên máy
-              </button>
-            ) : null}
-          </div>
-        </div>
       </div>
     </div>
   )

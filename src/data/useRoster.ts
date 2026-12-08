@@ -9,27 +9,13 @@ import {
   type RawProject,
 } from './types'
 
-const STORAGE_KEY = 'arcvn.additions.v1'
-
+/** Approved visitor additions, served by the worker from D1. */
 interface Additions {
   people: RawMember[]
   projects: { memberId: string; project: RawProject }[]
 }
 
 const EMPTY: Additions = { people: [], projects: [] }
-
-function load(): Additions {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Partial<Additions> | null
-    if (!parsed) return EMPTY
-    return {
-      people: Array.isArray(parsed.people) ? parsed.people : [],
-      projects: Array.isArray(parsed.projects) ? parsed.projects : [],
-    }
-  } catch {
-    return EMPTY
-  }
-}
 
 function merge(base: RawFile, add: Additions): RawFile {
   const members: RawMember[] = [...(base.members ?? []), ...add.people].map((m) => ({
@@ -42,84 +28,49 @@ function merge(base: RawFile, add: Additions): RawFile {
   return { ...base, members }
 }
 
-function slug(name: string): string {
-  const base = name
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-  return base || 'member'
-}
+export type SubmitResult = 'ok' | 'too_many' | 'error'
 
 export interface Roster {
-  /** Everyone in the file, including members who have no project yet. */
+  /** Everyone on the board, including members who have no project yet. */
   everyone: Member[]
   /** Members with at least one project: the ones that get a bubble. */
   builders: Member[]
-  /** Number of people and projects added in this browser. */
-  localCount: number
-  addPerson: (person: Omit<RawMember, 'id'>) => string
-  addProject: (memberId: string, project: RawProject) => void
-  clearLocal: () => void
-  /** The full members.json, base file plus local additions. */
-  exportJson: () => string
+  /** Sends a new person to /admin; it shows on the board once approved. */
+  submitPerson: (person: Omit<RawMember, 'id'>) => Promise<SubmitResult>
+  submitProject: (memberId: string, project: RawProject) => Promise<SubmitResult>
+}
+
+async function submit(body: unknown): Promise<SubmitResult> {
+  const res = await fetch('/api/submit', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  }).catch(() => null)
+  if (res?.ok) return 'ok'
+  return res?.status === 429 ? 'too_many' : 'error'
 }
 
 export function useRoster(): Roster {
-  const [additions, setAdditions] = useState<Additions>(load)
+  const [additions, setAdditions] = useState<Additions>(EMPTY)
 
   useEffect(() => {
-    try {
-      if (additions.people.length === 0 && additions.projects.length === 0) {
-        localStorage.removeItem(STORAGE_KEY)
-      } else {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(additions))
-      }
-    } catch {
-      // Storage can be unavailable (private mode); additions then last for this session only.
-    }
-  }, [additions])
+    // Left over from when additions were kept in the visitor's browser.
+    localStorage.removeItem('arcvn.additions.v1')
+    fetch('/api/additions')
+      .then((r) => (r.ok ? (r.json() as Promise<Additions>) : EMPTY))
+      .then(setAdditions)
+      .catch(() => {})
+  }, [])
 
   const merged = useMemo(() => merge(BASE_FILE, additions), [additions])
   const everyone = useMemo(() => parseMembers(merged), [merged])
   const builders = useMemo(() => builderList(everyone), [everyone])
 
-  const addPerson = useCallback(
-    (person: Omit<RawMember, 'id'>) => {
-      const taken = new Set(everyone.map((m) => m.id))
-      let id = slug(person.name ?? '')
-      while (taken.has(id)) id = `${slug(person.name ?? '')}-${Math.random().toString(36).slice(2, 8)}`
-      setAdditions((prev) => ({ ...prev, people: [...prev.people, { ...person, id }] }))
-      return id
-    },
-    [everyone],
+  const submitPerson = useCallback((person: Omit<RawMember, 'id'>) => submit({ kind: 'person', person }), [])
+  const submitProject = useCallback(
+    (memberId: string, project: RawProject) => submit({ kind: 'project', memberId, project }),
+    [],
   )
 
-  const addProject = useCallback((memberId: string, project: RawProject) => {
-    setAdditions((prev) => {
-      const ownPerson = prev.people.some((p) => p.id === memberId)
-      return ownPerson
-        ? {
-            ...prev,
-            people: prev.people.map((p) =>
-              p.id === memberId ? { ...p, projects: [...(p.projects ?? []), project] } : p,
-            ),
-          }
-        : { ...prev, projects: [...prev.projects, { memberId, project }] }
-    })
-  }, [])
-
-  const clearLocal = useCallback(() => setAdditions(EMPTY), [])
-  const exportJson = useCallback(() => `${JSON.stringify(merged, null, 2)}\n`, [merged])
-
-  return {
-    everyone,
-    builders,
-    localCount: additions.people.length + additions.projects.length,
-    addPerson,
-    addProject,
-    clearLocal,
-    exportJson,
-  }
+  return { everyone, builders, submitPerson, submitProject }
 }
