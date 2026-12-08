@@ -61,7 +61,7 @@ export default function App() {
     try {
       await exportBoard(
         visible,
-        `Bong bóng Builder ${COMMUNITY}`,
+        `Builder ${COMMUNITY}`,
         `${builders.length} builder · ${projectCount} dự án · avnb.0xhieu.xyz`,
       )
     } catch {
@@ -141,7 +141,7 @@ export default function App() {
         leading={
           <div className="flex min-w-0 flex-col">
             <h1 className="display text-xl font-extrabold leading-tight lg:text-2xl">
-              Bong bóng Builder <span className="text-arc-accent">{COMMUNITY}</span>
+              Builder <span className="text-arc-accent">{COMMUNITY}</span>
             </h1>
             <p className="text-xs font-semibold leading-tight text-arc-subtle tabular-nums">
               {builders.length} builder · {projectCount} dự án

@@ -1,6 +1,6 @@
 {
   "_readme": "Edit this file to add people. Each member needs an id and a name. Optional: avatar (image URL; defaults to their X profile picture when x is set), bio, tags, tier (Architect badge, 1 to 3 stars), arcHouse (profile URL), x (profile URL), projects [{ name, url, logo? }].",
-  "community": "Arc Việt Nam",
+  "community": "Arc VN",
   "isSample": false,
   "members": [
     {

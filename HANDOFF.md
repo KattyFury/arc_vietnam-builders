@@ -3,7 +3,7 @@
 Arc Vietnam Builder Bubbles: React + Vite site on Cloudflare Workers. No wallet UI, no contract; one small report API.
 
 - State (2026-12-08): everything below is live, committed and pushed.
-- Language: all UI is Vietnamese (`lang="vi"`, title "Bong bóng Builder Arc Việt Nam", `community` in members.json = "Arc Việt Nam"). Keep new text Vietnamese (Hiếu 2026-12-08).
+- Language: all UI is Vietnamese (`lang="vi"`, title "Builder Arc VN", `community` in members.json = "Arc VN"; Hiếu dislikes "bong bóng" in text). Keep new text Vietnamese (Hiếu 2026-12-08).
 - Live: https://avnb.0xhieu.xyz (custom domain; old https://arc-vietnam-builders.kattyfury1403.workers.dev still works)
 - Repo: https://github.com/KattyFury/arc_vietnam-builders (branch `main`)
 - Deploy (manual, a push does not deploy): `bunx vite build && npx wrangler deploy` (Cloudflare Workers static assets, `wrangler.jsonc`)
