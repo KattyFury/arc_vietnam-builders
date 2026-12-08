@@ -20,9 +20,8 @@ import {
   type ViewMode,
 } from '@/data/types'
 
-const SWITCH_DELAY_MS = 180
 const CLOSE_DELAY_MS = 260
-/** Mouse must rest on a bubble this long before its card opens (Hiếu 2026-12-08: 1 s). Clicks open at once. */
+/** Mouse must rest on a bubble this long before its card opens, the same for every bubble (Hiếu 2026-12-08: 1 s). Clicks open at once. */
 const OPEN_DELAY_MS = 1000
 
 interface Active {
@@ -95,24 +94,21 @@ export default function App() {
 
   const handleEnter = useCallback(
     (item: BoardItem, rect: DOMRect) => {
-      clearTimeout(closeTimer.current)
       const current = activeRef.current
       // A pinned card stays until it is closed.
       if (current?.pinned && current.item.key !== item.key) return
+      // Back on the bubble whose card is open, or (floating bubbles slip out from under a
+      // still mouse) back on the one still counting down: keep it, do not restart the delay.
+      if (current?.item.key === item.key || pendingKey.current === item.key) {
+        clearTimeout(closeTimer.current)
+        return
+      }
+      // Any other bubble waits the full delay, card open or not. An open card closes on its own
+      // leave timer, so moving onto it from its bubble still keeps it.
       const show = () => {
         pendingKey.current = null
         setActive({ item, rect, pinned: false })
       }
-      if (current) {
-        clearTimeout(switchTimer.current)
-        // Moving toward the open card often crosses a neighbour. Wait a moment so a
-        // pass-through does not swap the card; leaving the neighbour cancels this.
-        if (current.item.key !== item.key) switchTimer.current = setTimeout(show, SWITCH_DELAY_MS)
-        return
-      }
-      // Floating bubbles slip out from under a still mouse for a moment. Re-entering the
-      // same bubble keeps the running timer, so the delay counts from the first hover.
-      if (pendingKey.current === item.key) return
       clearTimeout(switchTimer.current)
       pendingKey.current = item.key
       switchTimer.current = setTimeout(show, OPEN_DELAY_MS)
@@ -122,11 +118,14 @@ export default function App() {
 
   const handleLeave = useCallback(() => {
     clearTimeout(closeTimer.current)
-    if (activeRef.current) clearTimeout(switchTimer.current)
-    // A short slip off the bubble does not cancel a pending open; a real leave does.
+    const left = pendingKey.current
+    // A short slip off the bubble does not cancel a pending open; a real leave does,
+    // unless another bubble has started its own countdown since.
     closeTimer.current = setTimeout(() => {
-      clearTimeout(switchTimer.current)
-      pendingKey.current = null
+      if (pendingKey.current === left) {
+        clearTimeout(switchTimer.current)
+        pendingKey.current = null
+      }
       setActive((prev) => (prev?.pinned ? prev : null))
     }, CLOSE_DELAY_MS)
   }, [])
