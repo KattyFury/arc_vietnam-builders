@@ -83,7 +83,17 @@ export default function Admin() {
                 <p className="mt-2 text-sm">{REPORT_REASONS[r.reason] ?? r.reason}</p>
                 {r.note ? <p className="mt-1 whitespace-pre-wrap break-words text-sm text-arc-ink/80">{r.note}</p> : null}
                 <div className="mt-3 grid gap-1.5">
-                  {member?.projects.map((p) => <ProjectRow key={p.url} project={p} onDone={roster.reload} />)}
+                  {/* Fixing a project settles its report, so it leaves the list. */}
+                  {member?.projects.map((p) => (
+                    <ProjectRow
+                      key={p.url}
+                      project={p}
+                      onDone={() => {
+                        roster.reload()
+                        void remove(r.id)
+                      }}
+                    />
+                  ))}
                   {member && member.projects.length === 0 ? (
                     <p className="text-xs text-arc-subtle">Không còn dự án nào trên bảng.</p>
                   ) : null}
