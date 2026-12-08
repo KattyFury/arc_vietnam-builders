@@ -61,7 +61,13 @@ Own "soft bubble" style, approved 2026-12-01. It does not use the nguyen0xhieu d
 - The site shows name, X, Arc House link and projects from this database (Hiếu, 2026-12-04).
 - Refresh: the in-page capture script was not saved; redo it in Chrome (open each `.user-card`, record the GraphQL responses).
 
+## Project audit (2026-12-08)
+
+All 82 project links checked (fetch + JS bundle scan for wallet/chain code, Chrome for unclear ones; dead links re-checked from the VPS). 20 problems written to /admin as reports (`ip_hash = 'audit-2026-12-08'`): 15 dead links, 2 personal profile pages (Link3, Linktree), 3 not the person's own (ave.ai, spheroiduniverse.io, arcbuilder.vercel.app = Lecter Vu's). The other 62 look like real web3 apps; ownership could only be confirmed where the page names the person (about 20). Deleting a report does not change the board: edit members.json and deploy.
+
 ## Next steps
+
+0. Hiếu reviews the 20 audit reports and the pending submissions on /admin.
 
 1. Check by hand since the last layout change: PC hover and click, camera button (a real file download was never confirmed, export not re-tested), a real phone.
 2. Re-arrange the bubbles (planned 2026-12-05). Ask what decides order/size. Hiếu mentioned a full copy of each profile page; path unknown.
@@ -69,8 +75,7 @@ Own "soft bubble" style, approved 2026-12-01. It does not use the nguyen0xhieu d
 
 ## Gotchas
 
-- Add person (2026-12-08) is a plain form: name, X (optional), Arc House link (optional), project website + name. The old paste-the-profile parser (`src/lib/profile.ts`) was deleted. Duplicate X or Arc House link is refused.
-- The in-app Add button saves to the visitor's browser only. To publish: use "Copy members.json", paste over `src/data/members.json`, commit, deploy.
+- Add (2026-12-08): plain form (name, X optional, Arc House link optional, project website + name; or a project for an existing person). It POSTs `/api/submit` into D1 table `submissions` (status pending, 10 per IP per hour). /admin "Chờ duyệt" (`Pending.tsx`) approves or deletes. The site merges approved rows from `/api/additions` (approved people get id `sub-<n>`), no redeploy. Approved people are not in members.json, so they have no Report button and no stored avatar (X avatar via unavatar). Old paste parser and localStorage additions removed.
 - No `.env` and no environment variables. Setup: `bun install --frozen-lockfile`.
 - The icon files were made by a one-off script that is not in the repo.
 - Right after one deploy, a headless check got the page without CSS; a later check was fine (cause not confirmed).
