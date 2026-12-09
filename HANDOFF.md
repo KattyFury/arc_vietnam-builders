@@ -47,6 +47,7 @@ All 82 links checked (fetch, JS bundle scan for wallet/chain code, Chrome for un
 - unavatar.io allows about 25 uncached requests per IP per window. Never set `crossOrigin` on avatar images (skips their cache).
 - Project icons: `/api/icon` (worker) tries Google, then the site's own `<link rel=icon>`/favicon.ico, skips template icons (`TEMPLATE_ICONS` hashes, vite.svg), caches 1 day (misses 6 h). 404 = initials. 2026-12-09: 51/82 have an icon; the rest have none, inline emoji icons, or block bots: set `logo` by hand.
 - Hover style: blue fill + white text block at the end of `src/index.css`; keep it last.
+- Projects tab: same URL (no www/https/trailing slash) = one bubble; other owners in `coOwners`, card shows all names (`buildItems` in `data/types.ts`). Header count = unique projects.
 - Layout (`components/boardLayout.ts`): grid that fits everyone without scrolling; compact mode under 640 px or cells under 70 px.
 - Design: own "soft bubble" style (approved 2026-12-01), not the nguyen0xhieu design system. Accent `#1E6DF7`, ink `#16335F`, Baloo 2 + Nunito.
 - `tsc --noEmit` has one known error in `scripts/compass-deploy.ts` (unused Studio script).

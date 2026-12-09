@@ -86,6 +86,7 @@ export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, o
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
   const sheet = typeof window !== 'undefined' && window.innerWidth < 640
   const { member, project } = item
+  const owners = [member, ...(item.coOwners ?? [])]
 
   useLayoutEffect(() => {
     if (sheet) return
@@ -134,19 +135,21 @@ export default function HoverCard({ item, rect, pinned, onHoverIn, onHoverOut, o
             <ProjectIcon url={project.url} logo={project.logo} name={project.name} />
             <div className="min-w-0">
               <p className="display truncate text-base font-semibold text-balance">{project.name}</p>
-              <p className="truncate text-xs text-arc-subtle">Dự án của {member.name}</p>
+              <p className="truncate text-xs text-arc-subtle">Dự án của {owners.map((m) => m.name).join(' và ')}</p>
             </div>
           </div>
           <div className="mt-3 grid gap-1.5">
             <LinkRow name="Mở website" url={project.url} />
           </div>
-          <div className="mt-3 flex items-start gap-2.5 border-t border-[#d5e6ff] pt-3">
-            <SmallAvatar member={member} />
-            <div className="min-w-0">
-              <p className="truncate text-[13px] font-medium">{member.name}</p>
-              {member.bio ? <p className="text-pretty text-xs leading-snug text-arc-subtle">{member.bio}</p> : null}
+          {owners.map((m, i) => (
+            <div key={m.id} className={`flex items-start gap-2.5 ${i === 0 ? 'mt-3 border-t border-[#d5e6ff] pt-3' : 'mt-2'}`}>
+              <SmallAvatar member={m} />
+              <div className="min-w-0">
+                <p className="truncate text-[13px] font-medium">{m.name}</p>
+                {m.bio ? <p className="text-pretty text-xs leading-snug text-arc-subtle">{m.bio}</p> : null}
+              </div>
             </div>
-          </div>
+          ))}
         </>
       ) : (
         <>

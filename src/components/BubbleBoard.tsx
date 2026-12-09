@@ -139,7 +139,7 @@ export default function BubbleBoard({
       <div data-stage data-compact={compact || undefined} className="relative w-full" style={{ height: stageH || '100%' }}>
         {items.map((item) => {
           const label = item.project
-            ? `${item.project.name}, của ${item.member.name}`
+            ? `${item.project.name}, của ${[item.member, ...(item.coOwners ?? [])].map((m) => m.name).join(' và ')}`
             : `${item.member.name}, ${item.member.projects.length} dự án`
           return (
             <div

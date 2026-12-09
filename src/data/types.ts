@@ -29,6 +29,8 @@ export interface BoardItem {
   kind: 'member' | 'project'
   member: Member
   project?: Project
+  /** Other builders listing the same project URL (one bubble per project). */
+  coOwners?: Member[]
 }
 
 export interface RawProject {
@@ -109,21 +111,24 @@ export function buildItems(builders: Member[], mode: ViewMode): BoardItem[] {
   if (mode === 'people') {
     return builders.map((member) => ({ key: `m:${member.id}`, kind: 'member', member }))
   }
-  return builders.flatMap((member) =>
-    member.projects.map((project) => ({
-      key: `p:${project.id}`,
-      kind: 'project' as const,
-      member,
-      project,
-    })),
-  )
+  const byUrl = new Map<string, BoardItem>()
+  for (const member of builders) {
+    for (const project of member.projects) {
+      const url = project.url.toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '')
+      const first = byUrl.get(url)
+      if (!first) byUrl.set(url, { key: `p:${project.id}`, kind: 'project', member, project })
+      else if (first.member.id !== member.id && !first.coOwners?.some((m) => m.id === member.id))
+        first.coOwners = [...(first.coOwners ?? []), member]
+    }
+  }
+  return [...byUrl.values()]
 }
 
 export function matchesQuery(item: BoardItem, query: string): boolean {
   const q = query.trim().toLowerCase()
   if (!q) return true
   const hay: string[] = [item.member.name, item.member.bio, ...item.member.tags]
-  if (item.project) hay.push(item.project.name, item.project.url)
+  if (item.project) hay.push(item.project.name, item.project.url, ...(item.coOwners ?? []).map((m) => m.name))
   else for (const p of item.member.projects) hay.push(p.name, p.url)
   return hay.some((h) => h.toLowerCase().includes(q))
 }

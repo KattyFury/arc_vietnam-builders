@@ -41,7 +41,7 @@ export default function App() {
   const [exporting, setExporting] = useState(false)
   const roster = useRoster()
   const { builders } = roster
-  const projectCount = useMemo(() => builders.reduce((n, m) => n + m.projects.length, 0), [builders])
+  const projectCount = useMemo(() => buildItems(builders, 'projects').length, [builders])
   const allTags = useMemo(() => [...new Set(builders.flatMap((m) => m.tags))].sort(), [builders])
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const switchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
