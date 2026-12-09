@@ -2,7 +2,7 @@
 
 Builder Arc VN: a board of Arc Vietnam builders and their projects. React + Vite on Cloudflare Workers, plus a small API on D1. No wallet UI, no contract.
 
-State 2026-12-08: everything below is live, committed and pushed. Older notes: `docs/archive/HANDOFF-2026-12-08.md`.
+State 2026-12-09: everything below is live, committed and pushed (live: 68 builders, 73 projects). Older notes: `docs/archive/HANDOFF-2026-12-08.md`.
 
 ## Basics
 - Live: https://avnb.0xhieu.xyz (also https://arc-vietnam-builders.kattyfury1403.workers.dev). Admin: https://avnb.0xhieu.xyz/admin
@@ -13,11 +13,12 @@ State 2026-12-08: everything below is live, committed and pushed. Older notes: `
 - All UI text is Vietnamese (`lang="vi"`, title "Builder Arc VN"). Hiếu dislikes "bong bóng" in text.
 
 ## Data
-- Base list: `src/data/members.json` (78 builders, 82 projects from 2026-12-04; `tier` = stars; avatars in `public/avatars`, not auto-updated).
+- Base list: `src/data/members.json` (79 builders from 2026-12-04, plus Lily Hoang added by hand 12-09; `tier` = stars; avatars in `public/avatars`, not auto-updated).
 - D1 `avnb-reports` (`worker/schema.sql`) overrides it at runtime, no redeploy:
   - `submissions`: visitor adds/edits, `pending` until approved in /admin.
-  - `changes`: applied in order after members.json: `add` (approved project), `replace` (approved profile edit), `remove`/`update` (admin Sửa/Xoá).
+  - `changes`: applied in order after members.json: `add` (approved project), `replace` (approved profile edit), `remove`/`update` (old admin Sửa/Xoá, no longer written).
   - `reports`: unused since 2026-12-09 (Báo cáo removed); table left in place, empty.
+- Add a person by hand: Arc House data is in local `data/arc-house-members.db` (X, picture, badges; no profile link: Arc House needs login, ask Hiếu). Stars = Architect badge tier, not points.
 - `/api/additions` returns approved people (id `sub-<n>`) + changes; `useRoster.ts` merges them. members.json is never rewritten by the site.
 
 ## Visitor features
@@ -28,7 +29,7 @@ State 2026-12-08: everything below is live, committed and pushed. Older notes: `
 - Camera button: PNG export (`src/lib/exportBoard.ts`; icons via `/api/icon`).
 
 ## Admin (/admin, no password)
-- Chờ duyệt (`Pending.tsx`): Duyệt / Xoá for new people, new projects, profile edits.
+- Chờ duyệt (`Pending.tsx`): Duyệt / Xoá for new people, new projects, profile edits. Same API works with curl: `POST /api/admin/submissions/<id>/approve`, `DELETE /api/admin/submissions/<id>`. Watch for the same person sent twice (12-09: Kha, kept the fuller one).
 - No password (Hiếu, 2026-12-08): anyone with the link can approve or delete. Recommended putting it back; no answer yet. `ADMIN_KEY` secret (`AVNB_ADMIN_KEY` in keys.env) is now only the IP-hash salt.
 
 ## Project audit (2026-12-08)
@@ -36,9 +37,10 @@ All 82 links checked (fetch, JS bundle scan for wallet/chain code, Chrome for un
 
 ## Next steps
 1. Decide on the /admin password.
-2. Hand checks never done: camera download, a real phone.
-3. Re-arrange the bubbles (planned 12-05): ask what decides order and size.
-4. List the 4 Circle staff? (Hiếu to decide.)
+2. Hand checks never done: camera download; final 12-09 phone layout not yet seen on Hiếu's iPhone (checked headless at 390 px).
+3. 31 projects still show initials (no icon, down, bot-blocked or emoji icon): set `logo` by hand if Hiếu sends them.
+4. Re-arrange the bubbles (planned 12-05): ask what decides order and size.
+5. List the 4 Circle staff? (Hiếu to decide.)
 
 ## Gotchas
 - Approved visitor people have no stored avatar (X picture via unavatar).
@@ -46,7 +48,7 @@ All 82 links checked (fetch, JS bundle scan for wallet/chain code, Chrome for un
 - Project icons: `/api/icon` (worker) tries Google, then the site's own `<link rel=icon>`/favicon.ico, skips template icons (`TEMPLATE_ICONS` hashes, vite.svg), caches 1 day (misses 6 h). 404 = initials. 2026-12-09: 51/82 have an icon; the rest have none, inline emoji icons, or block bots: set `logo` by hand.
 - Hover style: blue fill + white text block at the end of `src/index.css`; keep it last.
 - Projects tab: same URL (no www/https/trailing slash) = one bubble; other owners in `coOwners`, card shows all names (`buildItems` in `data/types.ts`). Header count = unique projects.
-- Layout (`components/boardLayout.ts`): grid that fits everyone without scrolling; compact mode under 640 px or cells under 70 px.
+- Layout (`components/boardLayout.ts`): grid that fits everyone without scrolling; compact mode (honeycomb, no names) under 640 px or cells under 70 px. Compact gap = 12% of the cell (`circleSize`); a short last row keeps the full-row columns so it nests.
 - Design: own "soft bubble" style (approved 2026-12-01), not the nguyen0xhieu design system. Accent `#1E6DF7`, ink `#16335F`, Baloo 2 + Nunito.
 - `tsc --noEmit` has one known error in `scripts/compass-deploy.ts` (unused Studio script).
 - Local only, gitignored (personal data, public repo): `data/arc-house-members.db` (313 Arc House VN profiles, 12-02) and `data/loc-vong-trong.csv`.
