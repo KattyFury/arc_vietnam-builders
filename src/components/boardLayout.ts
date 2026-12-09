@@ -59,9 +59,11 @@ export function placeBubbles(grid: Grid, keys: string[], addKeys: readonly strin
   const slots = Array.from({ length: count }, (_, i) => {
     const row = Math.floor(i / cols)
     const inRow = row === rows - 1 ? count - row * cols : cols
+    // A short last row stays on the same columns as full rows, so it nests in the gaps above.
+    const start = Math.floor((cols - inRow) / 2)
     const shift = row % 2 ? pitchX / 4 : -pitchX / 4
     return {
-      x: width / 2 + shift + (i - row * cols - (inRow - 1) / 2) * pitchX,
+      x: width / 2 + shift + (i - row * cols + start - (cols - 1) / 2) * pitchX,
       y: top + cell / 2 + row * pitch,
     }
   })
