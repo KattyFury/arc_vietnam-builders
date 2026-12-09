@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Project } from '@/data/types'
-import { faviconUrl, initialsOf, isMissingFavicon, tileColor } from '@/lib/favicon'
+import { faviconUrl, initialsOf, tileColor } from '@/lib/favicon'
 import { circleSize, LABEL_H, rimSize } from './bubbleMetrics'
 
 interface Props {
@@ -31,9 +31,6 @@ export default function ProjectBubble({ project, cell, compact = false }: Props)
             referrerPolicy="no-referrer"
             draggable={false}
             onError={() => setIndex((i) => i + 1)}
-            onLoad={(e) => {
-              if (isMissingFavicon(e.currentTarget, project.logo)) setIndex((i) => i + 1)
-            }}
             className={isLogo ? 'h-full w-full object-cover' : 'object-contain'}
             style={isLogo ? undefined : { width: d * 0.5, height: d * 0.5 }}
           />

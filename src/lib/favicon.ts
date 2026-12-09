@@ -23,19 +23,10 @@ export function domainOf(raw: string): string {
   }
 }
 
-export function faviconUrl(raw: string, size = 128): string | undefined {
+/** Site icon through our worker (Google, else the site's own icon); 404 when there is none. */
+export function faviconUrl(raw: string): string | undefined {
   const domain = domainOf(raw)
-  return domain
-    ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=${size}`
-    : undefined
-}
-
-/**
- * For a site without an icon the service answers 404 with a 16px globe. That body is still
- * a valid image, so onError does not fire; the size is the only sign in an <img>.
- */
-export function isMissingFavicon(img: HTMLImageElement, logo?: string): boolean {
-  return img.getAttribute('src') !== logo && img.naturalWidth <= 16
+  return domain ? `/api/icon?domain=${encodeURIComponent(domain)}` : undefined
 }
 
 export function initialsOf(name: string): string {

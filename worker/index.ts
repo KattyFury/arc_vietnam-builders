@@ -60,8 +60,62 @@ async function createReport(request: Request, env: Env): Promise<Response> {
   return json({ ok: true })
 }
 
-/** Site icons for the picture export, only for sites listed on the board. */
-async function icon(domain: string, env: Env): Promise<Response> {
+const imageType = (res: Response) => {
+  const type = res.headers.get('content-type') ?? ''
+  return res.ok && type.startsWith('image/') ? type : null
+}
+
+/** SHA-256 of starter-template icons that say nothing about the project (Next.js favicon, Google's Vercel triangle). */
+const TEMPLATE_ICONS = new Set([
+  '2b8ad2d33455a8f736fc3a8ebf8f0bdea8848ad4c0db48a2833bd0f9cd775932',
+  'fc00b57cb2213fdc9fe0df35521fed305c07fcd481cfd5f6be4fe435dbbf2cb6',
+])
+
+async function isTemplateIcon(body: ArrayBuffer): Promise<boolean> {
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', body))
+  return TEMPLATE_ICONS.has([...hash].map((b) => b.toString(16).padStart(2, '0')).join(''))
+}
+
+/** The site's own icon: apple-touch-icon, then the largest <link rel=icon>, then /favicon.ico. */
+async function siteIcon(domain: string): Promise<Response | null> {
+  const page = await fetch(`https://${domain}`, { signal: AbortSignal.timeout(6000) }).catch(() => null)
+  const html = page?.ok ? (await page.text()).slice(0, 200_000) : ''
+  const base = page?.url || `https://${domain}/`
+  const links = [...html.matchAll(/<link\b[^>]*>/gi)].map((m) => m[0])
+  const attr = (tag: string, name: string) =>
+    tag.match(new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, 'i'))?.[1] ?? ''
+  const candidates = links
+    .filter((tag) => /\bicon\b/i.test(attr(tag, 'rel')) && attr(tag, 'href'))
+    .map((tag) => ({
+      href: attr(tag, 'href'),
+      score: /apple-touch-icon/i.test(attr(tag, 'rel')) ? 10_000 : parseInt(attr(tag, 'sizes'), 10) || 1,
+    }))
+    .sort((a, b) => b.score - a.score)
+    .map((c) => c.href)
+  for (const href of [...candidates, '/favicon.ico']) {
+    let url: URL
+    try {
+      url = new URL(href, base)
+    } catch {
+      continue
+    }
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') continue
+    if (/\/vite\.svg$/i.test(url.pathname)) continue // Vite template icon, not the project's
+    const res = await fetch(url, { signal: AbortSignal.timeout(6000) }).catch(() => null)
+    const type = res && imageType(res)
+    if (!res || !type) continue
+    const body = await res.arrayBuffer()
+    if (await isTemplateIcon(body)) continue
+    return new Response(body, { headers: { 'content-type': type } })
+  }
+  return null
+}
+
+/** Project icons (bubbles, cards, picture export), only for sites listed on the board. */
+async function icon(domain: string, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const cacheKey = new Request(`https://icon-cache.local/${encodeURIComponent(domain)}`)
+  const cached = await caches.default.match(cacheKey)
+  if (cached) return cached
   const host = (url: string) => new URL(url).hostname.replace(/^www\./, '')
   const listed =
     roster.members.some((m) => m.projects.some((p) => host(p.url) === domain)) ||
@@ -70,12 +124,30 @@ async function icon(domain: string, env: Env): Promise<Response> {
         .bind(`%${domain}%`)
         .first()) !== null)
   if (!listed) return json({ error: 'not_found' }, 404)
-  const res = await fetch(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`)
-  // A site without an icon gets a 404 whose body is a placeholder globe: drop it.
-  if (!res.ok) return json({ error: 'no_icon' }, 404)
-  return new Response(res.body, {
-    headers: { 'content-type': res.headers.get('content-type') ?? 'image/png', 'cache-control': 'public, max-age=86400' },
-  })
+  // Google first (128 px). A site it does not know gets a 404 placeholder globe: try the site itself.
+  const google = await fetch(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`)
+  const googleType = imageType(google)
+  const googleBody = googleType ? await google.arrayBuffer() : null
+  const found =
+    googleBody && !(await isTemplateIcon(googleBody))
+      ? new Response(googleBody, { headers: { 'content-type': googleType! } })
+      : await siteIcon(domain)
+  const res = found
+    ? new Response(found.body, {
+        headers: {
+          'content-type': found.headers.get('content-type') ?? 'image/png',
+          'cache-control': 'public, max-age=86400',
+          // An SVG opened directly must not run scripts on our origin.
+          'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'",
+          'x-content-type-options': 'nosniff',
+        },
+      })
+    : new Response(JSON.stringify({ error: 'no_icon' }), {
+        status: 404,
+        headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=21600' },
+      })
+  ctx.waitUntil(caches.default.put(cacheKey, res.clone()))
+  return res
 }
 
 const text = (value: unknown, max: number): string | null => {
@@ -206,9 +278,9 @@ async function createChange(request: Request, env: Env): Promise<Response> {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname, searchParams } = new URL(request.url)
-    if (pathname === '/api/icon' && request.method === 'GET') return icon(searchParams.get('domain') ?? '', env)
+    if (pathname === '/api/icon' && request.method === 'GET') return icon(searchParams.get('domain') ?? '', env, ctx)
     if (pathname === '/api/report' && request.method === 'POST') return createReport(request, env)
     if (pathname === '/api/submit' && request.method === 'POST') return createSubmission(request, env)
     if (pathname === '/api/additions' && request.method === 'GET') return additions(env)

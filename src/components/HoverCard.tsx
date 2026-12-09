@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ExternalLink, Flag, Pencil, X } from 'lucide-react'
 import { BASE_FILE, type BoardItem, type Member } from '@/data/types'
-import { domainOf, faviconUrl, initialsOf, isMissingFavicon, safeHref, tileColor } from '@/lib/favicon'
+import { domainOf, faviconUrl, initialsOf, safeHref, tileColor } from '@/lib/favicon'
 
 interface Props {
   item: BoardItem
@@ -39,7 +39,7 @@ function SmallAvatar({ member }: { member: Member }) {
 }
 
 function ProjectIcon({ url, logo, name }: { url: string; logo?: string; name: string }) {
-  const sources = [logo, faviconUrl(url, 64)].filter((s): s is string => Boolean(s))
+  const sources = [logo, faviconUrl(url)].filter((s): s is string => Boolean(s))
   const [i, setI] = useState(0)
   return sources[i] ? (
     <img
@@ -47,9 +47,6 @@ function ProjectIcon({ url, logo, name }: { url: string; logo?: string; name: st
       alt=""
       referrerPolicy="no-referrer"
       onError={() => setI((n) => n + 1)}
-      onLoad={(e) => {
-        if (isMissingFavicon(e.currentTarget, logo)) setI((n) => n + 1)
-      }}
       className="h-10 w-10 shrink-0 rounded-full bg-[#eef6ff] object-contain p-2"
     />
   ) : (
