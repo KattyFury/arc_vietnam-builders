@@ -1256,6 +1256,21 @@
         }
       ],
       "avatar": "/avatars/arc-8tnuk2aecj.jpg"
+    },
+    {
+      "id": "lily-hoang",
+      "name": "Lily Hoang",
+      "bio": "",
+      "tags": [],
+      "x": "https://x.com/LilyHoang210",
+      "projects": [
+        {
+          "name": "Fundline",
+          "url": "https://fundline.xyz/"
+        }
+      ],
+      "tier": 2,
+      "avatar": "/avatars/lilyhoang210.jpg"
     }
   ]
 }
