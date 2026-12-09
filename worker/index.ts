@@ -1,6 +1,5 @@
-// API for member reports. Static files are served by Cloudflare; only /api/* reaches this worker.
+// API: submissions, approved additions, project icons. Static files are served by Cloudflare; only /api/* reaches this worker.
 import roster from '../src/data/members.json'
-import { REPORT_REASONS } from '../src/lib/reportReasons'
 
 interface Statement {
   bind(...values: unknown[]): Statement
@@ -32,32 +31,6 @@ function website(value: unknown): string | null {
   } catch {
     return null
   }
-}
-
-async function createReport(request: Request, env: Env): Promise<Response> {
-  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
-  const member = roster.members.find((m) => m.id === body?.memberId)
-  const reason = String(body?.reason ?? '')
-  if (!member || !Object.hasOwn(REPORT_REASONS, reason)) return json({ error: 'bad_request' }, 400)
-
-  const site = reason === 'more_projects' ? website(body?.website) : null
-  if (reason === 'more_projects' && !site) return json({ error: 'bad_website' }, 400)
-  const note = reason === 'wrong_info' && typeof body?.note === 'string' ? body.note.trim().slice(0, 500) : null
-  if (reason === 'wrong_info' && !note) return json({ error: 'bad_note' }, 400)
-
-  const ip = await sha256(`${env.ADMIN_KEY}:${request.headers.get('cf-connecting-ip') ?? ''}`)
-  const now = Date.now()
-  const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE ip_hash = ? AND created_at > ?')
-    .bind(ip, now - 3_600_000)
-    .first<{ n: number }>()
-  if ((recent?.n ?? 0) >= MAX_PER_HOUR) return json({ error: 'too_many' }, 429)
-
-  await env.DB.prepare(
-    'INSERT INTO reports (member_id, member_name, reason, website, note, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-  )
-    .bind(member.id, member.name, reason, site, note, ip, now)
-    .run()
-  return json({ ok: true })
 }
 
 const imageType = (res: Response) => {
@@ -260,44 +233,14 @@ async function additions(env: Env): Promise<Response> {
   return Response.json({ people, projects: [], changes }, { headers: { 'cache-control': 'no-store' } })
 }
 
-/** Admin edit or removal of one project on the board. */
-async function createChange(request: Request, env: Env): Promise<Response> {
-  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
-  const memberId = text(body?.memberId, 120)
-  const url = text(body?.url, 300)
-  const action = body?.action
-  const name = action === 'update' ? text(body?.name, 80) : null
-  const newUrl = action === 'update' ? website(body?.newUrl) : null
-  if (!memberId || !url || (action !== 'remove' && (action !== 'update' || !name || !newUrl))) {
-    return json({ error: 'bad_request' }, 400)
-  }
-  await env.DB.prepare('INSERT INTO changes (member_id, url, action, name, new_url, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-    .bind(memberId, url, action, name, newUrl, Date.now())
-    .run()
-  return json({ ok: true })
-}
-
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname, searchParams } = new URL(request.url)
     if (pathname === '/api/icon' && request.method === 'GET') return icon(searchParams.get('domain') ?? '', env, ctx)
-    if (pathname === '/api/report' && request.method === 'POST') return createReport(request, env)
     if (pathname === '/api/submit' && request.method === 'POST') return createSubmission(request, env)
     if (pathname === '/api/additions' && request.method === 'GET') return additions(env)
 
     if (pathname.startsWith('/api/admin/')) {
-      if (pathname === '/api/admin/reports' && request.method === 'GET') {
-        const { results } = await env.DB.prepare(
-          'SELECT id, member_id, member_name, reason, website, note, created_at FROM reports ORDER BY id DESC LIMIT 500',
-        ).all()
-        return json({ reports: results })
-      }
-      const id = /^\/api\/admin\/reports\/(\d+)$/.exec(pathname)?.[1]
-      if (id && request.method === 'DELETE') {
-        await env.DB.prepare('DELETE FROM reports WHERE id = ?').bind(Number(id)).run()
-        return json({ ok: true })
-      }
-      if (pathname === '/api/admin/changes' && request.method === 'POST') return createChange(request, env)
       if (pathname === '/api/admin/submissions' && request.method === 'GET') {
         const { results } = await env.DB.prepare(
           "SELECT id, kind, member_id, data, status, created_at FROM submissions WHERE status = 'pending' ORDER BY id DESC LIMIT 500",

@@ -4,7 +4,6 @@ import HoverCard from '@/components/HoverCard'
 import ModeSwitch from '@/components/ModeSwitch'
 import Toolbar from '@/components/Toolbar'
 import AddDialog from '@/components/AddDialog'
-import ReportDialog from '@/components/ReportDialog'
 import EditDialog from '@/components/EditDialog'
 import { Camera } from 'lucide-react'
 import { toast } from 'sonner'
@@ -36,7 +35,6 @@ export default function App() {
   const [tag, setTag] = useState<string | null>(null)
   const [active, setActive] = useState<Active | null>(null)
   const [adding, setAdding] = useState(false)
-  const [reporting, setReporting] = useState<Member | null>(null)
   const [editing, setEditing] = useState<Member | null>(null)
   const [exporting, setExporting] = useState(false)
   const roster = useRoster()
@@ -85,7 +83,6 @@ export default function App() {
     clearTimeout(switchTimer.current)
     pendingKey.current = null
   }, [])
-  const closeReport = useCallback(() => setReporting(null), [])
   const closeEdit = useCallback(() => setEditing(null), [])
   const close = useCallback(() => {
     cancelClose()
@@ -206,10 +203,6 @@ export default function App() {
             onHoverIn={cancelClose}
             onHoverOut={handleLeave}
             onClose={close}
-            onReport={(member) => {
-              close()
-              setReporting(member)
-            }}
             onEdit={(member) => {
               close()
               setEditing(member)
@@ -243,7 +236,6 @@ export default function App() {
         </div>
       </footer>
 
-      {reporting ? <ReportDialog member={reporting} onClose={closeReport} /> : null}
       {editing ? <EditDialog member={editing} onClose={closeEdit} /> : null}
       {adding ? <AddDialog roster={roster} onClose={() => setAdding(false)} /> : null}
     </div>

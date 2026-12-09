@@ -17,20 +17,18 @@ State 2026-12-08: everything below is live, committed and pushed. Older notes: `
 - D1 `avnb-reports` (`worker/schema.sql`) overrides it at runtime, no redeploy:
   - `submissions`: visitor adds/edits, `pending` until approved in /admin.
   - `changes`: applied in order after members.json: `add` (approved project), `replace` (approved profile edit), `remove`/`update` (admin Sửa/Xoá).
-  - `reports`: visitor reports + the 12-08 audit.
+  - `reports`: unused since 2026-12-09 (Báo cáo removed); table left in place, empty.
 - `/api/additions` returns approved people (id `sub-<n>`) + changes; `useRoster.ts` merges them. members.json is never rewritten by the site.
 
 ## Visitor features
 - Hover a bubble 0.7 s (same for every bubble; `OPEN_DELAY_MS` in `App.tsx`) or click it: info card. Floating bubbles slip from under a still mouse; a slip under 260 ms does not restart the timer.
-- Card buttons: Sửa (`EditDialog.tsx`: name, X, Arc House, up to 10 projects) and Báo cáo (members.json people only). Both go to /admin.
+- Card button: Sửa (`EditDialog.tsx`: name, X, Arc House, up to 10 projects), goes to /admin. Báo cáo button, its admin tab and admin direct Sửa/Xoá were removed 2026-12-09 (Hiếu: useless); fixes now go through visitor Sửa + Duyệt.
 - `+` bubble: add a person (name, X, Arc House, one project) or a project for someone. Goes to Chờ duyệt.
-- Report reasons (`src/lib/reportReasons.ts`): not_owner, not_web3, more_projects (website), wrong_info (note, max 500).
-- Rate limit: 10 reports and 10 submissions per IP per hour.
+- Rate limit: 10 submissions per IP per hour.
 - Camera button: PNG export (`src/lib/exportBoard.ts`; icons via `/api/icon`).
 
 ## Admin (/admin, no password)
 - Chờ duyệt (`Pending.tsx`): Duyệt / Xoá for new people, new projects, profile edits.
-- Báo cáo: each report lists the person's current projects with Sửa / Xoá (`ProjectRow.tsx`, Xoá asks twice). Fixing a project dismisses its report; "Bỏ qua" dismisses without changes.
 - No password (Hiếu, 2026-12-08): anyone with the link can approve or delete. Recommended putting it back; no answer yet. `ADMIN_KEY` secret (`AVNB_ADMIN_KEY` in keys.env) is now only the IP-hash salt.
 
 ## Project audit (2026-12-08)
@@ -38,12 +36,12 @@ All 82 links checked (fetch, JS bundle scan for wallet/chain code, Chrome for un
 
 ## Next steps
 1. Decide on the /admin password.
-2. Hand checks never done: camera download, a real phone, auto-dismiss after Sửa/Xoá on a live report (no report was left to click).
+2. Hand checks never done: camera download, a real phone.
 3. Re-arrange the bubbles (planned 12-05): ask what decides order and size.
 4. List the 4 Circle staff? (Hiếu to decide.)
 
 ## Gotchas
-- Approved visitor people have no stored avatar (X picture via unavatar) and no Báo cáo button (worker checks reports against members.json).
+- Approved visitor people have no stored avatar (X picture via unavatar).
 - unavatar.io allows about 25 uncached requests per IP per window. Never set `crossOrigin` on avatar images (skips their cache).
 - Project icons: `/api/icon` (worker) tries Google, then the site's own `<link rel=icon>`/favicon.ico, skips template icons (`TEMPLATE_ICONS` hashes, vite.svg), caches 1 day (misses 6 h). 404 = initials. 2026-12-09: 51/82 have an icon; the rest have none, inline emoji icons, or block bots: set `logo` by hand.
 - Hover style: blue fill + white text block at the end of `src/index.css`; keep it last.
