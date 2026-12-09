@@ -19,6 +19,7 @@ State 2026-12-09: everything below is live, committed and pushed (live: 68 build
   - `changes`: applied in order after members.json: `add` (approved project), `replace` (approved profile edit), `remove`/`update` (old admin Sửa/Xoá, no longer written).
   - `reports`: unused since 2026-12-09 (Báo cáo removed); table left in place, empty.
 - Add a person by hand: Arc House data is in local `data/arc-house-members.db` (X, picture, badges; no profile link: Arc House needs login, ask Hiếu). Stars = Architect badge tier, not points.
+- Form-added people have no tier (the form has no field). After approving one, look up the X handle in the local DB (`badges` has "Architect Tier N") and set it: `wrangler d1 execute avnb-reports --remote --command "UPDATE submissions SET data = json_set(data,'$.tier',N) WHERE id=<id> AND kind='person'"`. Live at once, no deploy. Done 12-09 for sub-2, 3, 10, 11 (sub-1 has none). Open: automate (needs a public handle→tier list; Hiếu has not agreed).
 - `/api/additions` returns approved people (id `sub-<n>`) + changes; `useRoster.ts` merges them. members.json is never rewritten by the site.
 
 ## Visitor features
