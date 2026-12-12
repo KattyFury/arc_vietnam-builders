@@ -5,8 +5,8 @@ Builder Arc VN: a board of Arc Vietnam builders and their projects. React + Vite
 State 2026-12-09: everything below is live, committed and pushed (live: 68 builders, 73 projects). Older notes: `docs/archive/HANDOFF-2026-12-08.md`.
 
 ## Basics
-- Live: https://avnb.0xhieu.xyz (also https://arc-vietnam-builders.kattyfury1403.workers.dev). Admin: https://avnb.0xhieu.xyz/admin
-- Repo: https://github.com/KattyFury/arc_vietnam-builders (`main`)
+- Live: https://avnb.0xhieu.xyz. Admin: https://avnb.0xhieu.xyz/admin
+- Repo: https://github.com/KattyFury/arc-bubbles (`main`)
 - Deploy (a push does not deploy): `npx vite build` then `npx wrangler deploy` with `CLOUDFLARE_API_TOKEN=$CF_API_TOKEN CLOUDFLARE_ACCOUNT_ID=$CF_ACCOUNT_ID` from keys.env. PC has no bun: `npm i --legacy-peer-deps` (leaves an untracked `package-lock.json`).
 - Local test: `npx wrangler dev --port 8799` serves `dist/` + worker + local D1 (`wrangler d1 execute avnb-reports --local --file worker/schema.sql` once).
 - Right after a deploy, new API routes can 404 for about 30 s (propagation); recheck before calling it broken.
